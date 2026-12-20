@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKU Competitive Benchmark | ارزیابی تطبیقی رقابتی محصولات در سطح SKU</title><style>:root{color-scheme:light;--ink:#231d37;--muted:#594c68;--pink:#dc4e8e;--teal:#059da4;--line:#e5ccdd;--tone:#fbecf4}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:13px/1.42 Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at top left,#f9cde3 0,transparent 32%),radial-gradient(ellipse at top right,#e9ddfb 0,transparent 28%),radial-gradient(ellipse at bottom right,#cdeff0 0,transparent 38%),#fff;min-height:100vh}h1,h2,p{margin:0}.shell{width:min(1700px,calc(100% - 28px));margin:auto}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0}.hero h1{font-size:clamp(18px,2.3vw,28px)}.updated{font-size:12px;color:var(--muted)}.updated b{color:var(--ink)}
+main{padding-bottom:12px}#status:empty,#notice:empty,.table-wrap:empty{display:none}#status,#notice{padding:6px 10px;background:#edf4fa;color:#244a6e;border-radius:6px;margin-bottom:7px}.filters,.comparison{background:#ffffffdf;border:1px solid var(--line);border-radius:10px}.filters{padding:7px 10px;display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:8px}
+label{display:grid;gap:2px;color:var(--muted);font-size:11px;font-weight:bold;min-width:0}select{width:100%;min-height:32px;color:var(--ink);background:#fff;border:1px solid #d6c1d5;border-radius:5px;font:inherit;padding:4px 6px}select:focus,input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.comparison{margin-top:8px;padding:8px}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:8px}.toolbar>div:first-child{margin-inline-end:auto}h2{font-size:16px}#count{color:var(--muted);font-size:11px}.toggle{display:flex;align-items:center;min-height:30px}#mobile-label{display:none}
+.table-wrap{overflow-x:auto}.photo{display:block;width:244px;max-width:100%;height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto 6px;background:transparent}img.photo{mix-blend-mode:multiply}.placeholder{display:grid;place-items:center;color:var(--muted);background:#f9f6fa;font-weight:normal}.product-heading{vertical-align:top;padding:7px}.product-heading strong{display:block;margin-top:4px;font-weight:normal}
+table{width:100%;min-width:calc(142px + var(--products) * 266px);table-layout:fixed;border-collapse:collapse;font-size:clamp(9px,.83vw,12px)}th,td{padding:2px 3px;border:1px solid #c6b7c2;text-align:center;background:#fff;overflow-wrap:anywhere;line-height:1.26}.row-title{width:142px;background:#f6f6f6;text-align:start}.base{background:#edf4fa}thead th{background:#e4f5f5}thead .base{background:#f8d9ec}thead small{display:block;font-weight:normal;font-size:inherit}.section th,.section td{background:#f0e5f1;color:#50355b;font-weight:bold}.missing{color:#675c71}.alert{color:#854e00}
+@media(max-width:720px){.shell{width:calc(100% - 14px)}.hero{flex-wrap:wrap}.filters{grid-template-columns:1fr 1fr}#mobile-label{display:grid}.toolbar>div:first-child{width:100%}table{font-size:11px}.row-title{width:108px}table{min-width:calc(108px + var(--products) * 196px)}.photo{width:174px}.filters label:last-child{grid-column:1/-1}}
+
+.refresh{margin:0 0 8px;padding:7px 13px;border:1px solid #b32165;border-radius:6px;background:#a51e60;color:white;font:inherit;cursor:pointer}.refresh:disabled{opacity:.65;cursor:wait}.refresh:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* Shared visual style with the product training dashboard. */
+:root{--ink:#152d45;--muted:#425a70;--teal:#245c89;--pink:#245c89;--line:#d1dde8;--tone:#e8f0f8}
+body{background:#f0f4f8;line-height:1.65}
+.hero{margin-block:24px 16px;padding:22px 26px;gap:18px;background:#123d66;color:#fff;border-radius:16px;box-shadow:0 6px 20px #123d661a}
+.organization,.subtitle{color:#e0ebf6}.organization{font-size:11px}.subtitle{margin-top:4px}
+.updated{color:#fff;background:#ffffff12;border:1px solid #ffffff45;border-radius:9px;padding:7px 11px}
+.updated:empty{display:none}
+.purpose{background:#e8f0f8;border:1px solid var(--line);border-inline-start:5px solid #123d66;border-radius:12px;padding:13px 17px}
+.purpose p,.filter-heading p{margin-top:4px}
+.filter-heading{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:15px 0 8px}
+.filter-heading p{color:var(--muted)}.refresh{margin:0;background:#123d66;border-color:#123d66}
+.filters,.comparison{background:#fff;border-radius:12px}.filters{padding:10px 12px}.comparison{padding:12px;margin-top:12px}
+select{border-color:#aebfd1}
+.reading-guide{padding:7px 10px;background:#f2f6fa;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;color:var(--muted)}
+.reading-guide summary{cursor:pointer;font-weight:bold;color:#123d66}.reading-guide ul{margin:5px 0;padding-inline-start:20px}
+th,td{border-color:#c8d6e4;padding:5px 6px}.product-heading{position:relative;padding-top:29px}
+thead th{background:#f2f7fb}thead .base,.base{background:#e8f1fb}.section th,.section td{background:#e3edf6;color:#123d66}
+.base-label{position:absolute;inset-block-start:4px;inset-inline:6px;color:#123d66;font-weight:bold}
+.placeholder{background:#eaf0f6}
+@media(max-width:720px){.hero{padding:14px 16px;margin-block:12px}.comparison{padding:7px}}
+.hero-brand{display:flex;align-items:center;gap:14px;min-width:0}.hero-logo{box-sizing:border-box;flex:none;background:#fff;border-radius:11px;padding:5px;object-fit:contain}@media(max-width:720px){.hero-logo{width:58px;height:58px}}
+#ci{margin:15px 0;background:#fff;border:1px solid #cfdbe8;border-radius:12px;padding:16px}
+.ci-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.ci-meta{color:#425a70;margin:8px 0}.ci-grid,#criteria-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:12px 0}
+.ci-card{background:#f4f8fc;border:1px solid #d1dde8;border-radius:8px;padding:12px}
+.ci-card h4{margin:0 0 6px;font-size:14px;color:#123d66}.ci-card p+p{margin-top:7px}.ci-scroll{overflow-x:auto}
+.ci-table{min-width:770px;table-layout:auto}.ci-table th,.ci-table td{text-align:start;vertical-align:top;padding:6px}
+#technical-guide{margin:12px 0}#technical-guide summary{cursor:pointer;font-weight:bold;color:#123d66}
+#ci-jump{display:inline-block;margin:8px 0;color:#123d66;font-weight:bold}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:white;color:#000}main.shell{width:100%;margin:0}body>header,main>*:not(#ci),#ci-print{display:none!important}#ci{border:0;padding:0;margin:0}.ci-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ci-card,tr{break-inside:avoid}.ci-scroll{overflow:visible}.ci-table{min-width:0;width:100%;font-size:9px}.ci-table thead{display:table-header-group}}
+.ci-sales-line{margin:5px 0}.ci-sales-line strong{color:#123d66}.ci-print-name{display:none}@media print{.ci-print-name{display:block}}
+
+#table table{min-width:calc(158px + var(--products) * 180px);font-size:clamp(10px,1.1vw,12px)}
+#table th,#table td{padding:2px 5px;line-height:1.2}
+#table .row-title{width:158px}
+#table .product-heading{padding-top:18px}
+#table .photo{width:clamp(142px,calc(100dvh - 120px - var(--comparison-rows,24) * 19px),168px);margin-bottom:3px}
+.comparison .toolbar{margin-bottom:5px}
+.comparison .reading-guide{margin-block:4px;padding:3px 7px}
+@media(max-width:720px){#table .row-title{width:96px}#table table{min-width:calc(96px + var(--products) * 145px)}#table .photo{width:132px}}
+.word-verbatim{white-space:pre-wrap}
+
+
+/* Responsive layout and improved readability; existing data/rendering logic is unchanged. */
+body{font-size:14px;line-height:1.75}
+.hero h1{font-weight:800;line-height:1.35}
+.organization,.subtitle,.updated{font-weight:600}
+h2{font-size:clamp(16px,1.35vw,19px);font-weight:800;line-height:1.5}
+.filter-heading p,.purpose p,.reading-guide,.ci-meta{font-size:14px;font-weight:500;line-height:1.8}
+label{font-size:13px;font-weight:800;line-height:1.6}
+select,.refresh{font-size:14px;font-weight:700;min-height:40px}
+#status,#notice{font-size:14px;font-weight:700;line-height:1.7}
+#count{font-size:13px;font-weight:700}
+#table table{font-size:clamp(12px,.95vw,14px)}
+#table th,#table td{line-height:1.55;font-weight:600;padding:6px 7px}
+#table thead th,#table .row-title,#table .section th,#table .section td{font-weight:800}
+#table .product-heading strong{font-weight:800;line-height:1.6}
+#table .photo{max-width:100%;height:auto}
+.ci-card h4,.ci-sales-line strong{font-weight:800}
+@media(max-width:720px){
+  .shell{width:calc(100% - 20px)}
+  .hero{align-items:flex-start;gap:12px;padding:14px;margin-block:10px;border-radius:12px}
+  .hero-brand{gap:10px;flex:1 1 100%}
+  .hero-logo{width:52px;height:52px}
+  .hero h1{font-size:18px}
+  .organization{font-size:12px}
+  .subtitle{font-size:12px;line-height:1.65}
+  .updated{width:100%;font-size:12px}
+  .purpose{padding:12px;font-size:13px}
+  .filter-heading{align-items:stretch;flex-direction:column}
+  .filter-heading>div{min-width:0}
+  .filter-heading p{font-size:13px}
+  .filter-heading .refresh{width:100%;margin:0}
+  .filters{grid-template-columns:minmax(0,1fr);padding:10px;gap:9px}
+  .filters label:last-child{grid-column:auto}
+  .comparison{padding:9px}
+  .toolbar{align-items:stretch;gap:8px}
+  .toolbar>div:first-child{width:100%;margin:0}
+  .toolbar>label{width:100%}
+  #mobile-label{display:grid}
+  .toggle{align-items:center}
+  .table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+  #table table{min-width:calc(100px + var(--products) * 150px);font-size:12px}
+  #table .row-title{width:100px}
+  #table .photo{width:124px}
+  #table th,#table td{padding:6px 5px;line-height:1.55}
+  #table .product-heading{padding-top:14px}
+  #ci{padding:11px}
+  .ci-heading{align-items:stretch;flex-direction:column}
+  .ci-heading .refresh{width:100%}
+}
+@media(min-width:721px) and (max-width:1100px){
+  .shell{width:calc(100% - 24px)}
+  #table table{min-width:calc(130px + var(--products) * 160px)}
+  #table .photo{width:clamp(118px,14vw,150px)}
+}
+
+/* Reference dashboard visual language: navy typography, yellow accent, light neutral canvas. */
+:root{--ink:#173b5c;--muted:#526579;--line:#dfe4e9;--tone:#f4f6f8;--accent:#174875}
+body{background:#f2f4f7;color:#183b5a;font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.75}
+.hero{background:#fff;color:#173b5c;border:1px solid #e3e7eb;border-top:5px solid #174875;border-radius:12px;box-shadow:0 2px 9px #172f4510;padding:20px 22px}
+.hero h1{font-size:clamp(20px,2vw,26px);font-weight:800;color:#173b5c}
+.organization,.subtitle{color:#526579}
+.updated{color:#526579;background:#f5f7f9;border:1px solid #e0e5e9}
+.purpose,.filters,.comparison,#ci{background:#fff;border:1px solid #e0e5e9;border-radius:12px;box-shadow:0 2px 8px #172f4508}
+.purpose{border-inline-start:5px solid #174875}
+h2,.filter-heading h2,#ci-title{color:#173b5c;font-size:clamp(17px,1.4vw,20px);font-weight:800}
+.refresh{background:#173b5c;border-color:#173b5c;color:#fff;border-radius:8px;font-weight:800}
+.refresh:hover{background:#24577e}
+select{border-color:#cbd5df;border-radius:7px;background:#fff;color:#203d58}
+#table thead th{background:#eef2f5;color:#173b5c}
+#table thead .base,#table .base{background:#edf4fa}
+#table .row-title{background:#f4f6f8;color:#173b5c}
+#table .section th,#table .section td{background:#e9eef3;color:#173b5c}
+#table th,#table td{border-color:#d5dde5}
+.placeholder{background:#f3f5f7;border:1px dashed #c9d2dc;color:#647487;border-radius:6px}
+.comparison-print-heading{display:none}
+.comparison-print-button{white-space:nowrap}
+@media print{
+  body.print-comparison{background:#fff!important}
+  body.print-comparison *{visibility:hidden!important}
+  body.print-comparison #comparison-section,
+  body.print-comparison #comparison-section *{visibility:visible!important}
+  body.print-comparison #comparison-section{position:absolute;inset:0;width:100%;margin:0;padding:0;border:0;box-shadow:none}
+  body.print-comparison .comparison-print-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #174875;padding:0 0 8px;margin-bottom:12px;color:#173b5c;font-size:16px;font-weight:800}
+  body.print-comparison .toolbar,body.print-comparison .reading-guide,
+  body.print-comparison #notice,body.print-comparison .comparison-print-button{display:none!important}
+  body.print-comparison #table{overflow:visible!important}
+  body.print-comparison #table table{width:100%!important;min-width:0!important;table-layout:fixed;font-size:9px!important}
+  body.print-comparison #table th,body.print-comparison #table td{padding:4px!important;line-height:1.35!important;overflow-wrap:anywhere}
+  body.print-comparison #table .photo{width:105px!important;max-height:105px;object-fit:contain}
+  body.print-comparison #table tr{break-inside:avoid;page-break-inside:avoid}
+  @page{size:A4 landscape;margin:10mm}
+}
+
+/* Approved visual preview: Vatan Zarin navy / pale-blue reference */
+:root{
+ --ink:#173b5f;--muted:#526a80;--line:#d4e0ec;--tone:#edf4fa;
+ --accent:#173f6b;--navy:#123d66;--blue-soft:#e8f1f9;--white:#fff;
+}
+html{scroll-behavior:smooth}
+body{background:#f1f6fb!important;color:#173b5f!important;font-family:Tahoma,Arial,sans-serif!important;font-size:14px!important;line-height:1.75!important}
+.shell{width:min(1500px,calc(100% - 32px))}
+.hero{margin-block:18px 16px!important;padding:18px 24px!important;gap:18px!important;background:#123d66!important;color:#fff!important;border:1px solid #1e5485!important;border-top:0!important;border-radius:16px!important;box-shadow:0 8px 22px #123d6618!important;min-height:108px}
+.hero h1{font-size:clamp(20px,2.15vw,28px)!important;font-weight:800!important;color:#fff!important;line-height:1.4!important}
+.organization,.subtitle{color:#e1edf8!important;font-weight:400!important}
+.organization{font-size:11px!important}.subtitle{font-size:13px!important}
+.hero-logo{width:76px;height:76px;padding:5px;background:#fff;border-radius:10px}
+.updated{color:#e8f1fa!important;background:#ffffff12!important;border:1px solid #ffffff55!important;border-radius:9px!important;padding:8px 12px!important;font-weight:400!important}
+.updated b{font-weight:400!important}
+main.shell{padding-bottom:24px}
+.purpose,.filters,.comparison,#ci{background:#fff!important;border:1px solid #d5e1ed!important;border-radius:12px!important;box-shadow:0 3px 12px #173b5c0a!important}
+.purpose{border-inline-start:5px solid #174875!important;padding:14px 18px!important}
+.purpose h2,h2,#ci-title,.filter-heading h2,.toolbar h2{color:#173f67!important;font-weight:800!important}
+h2{font-size:clamp(17px,1.4vw,20px)!important}
+.purpose p,.filter-heading p,.reading-guide,.ci-meta{color:#425c74!important;font-weight:400!important}
+.filter-heading{margin:16px 0 9px!important;align-items:center!important}
+.refresh{background:#174875!important;border:1px solid #174875!important;color:#fff!important;border-radius:8px!important;font-weight:700!important;min-height:40px}
+.refresh:hover{background:#235b88!important}
+.filters{padding:12px 14px!important;gap:12px!important}
+label{color:#244a6e!important;font-size:13px!important;font-weight:800!important}
+select{border:1px solid #c6d6e6!important;border-radius:8px!important;color:#1b3f62!important;background:#fff!important;font-weight:400!important;min-height:40px!important}
+.comparison{padding:14px!important;margin-top:13px!important}
+.reading-guide{background:#f0f5fa!important;border:1px solid #d6e2ee!important;border-radius:9px!important}
+.reading-guide summary,#technical-guide summary{color:#173f67!important;font-weight:800!important}
+#table table{font-size:clamp(12px,.95vw,14px)!important}
+#table th,#table td{border-color:#d0dce8!important;padding:6px 7px!important;line-height:1.55!important}
+#table thead th{background:#174875!important;color:#fff!important;font-weight:800!important}
+#table thead .base,#table .base{background:#edf4fb!important;color:#173b5f!important}
+#table .row-title{background:#f0f5fa!important;color:#173b5f!important;font-weight:800!important}
+#table td{font-weight:400!important;color:#263f57!important}
+#table td span,#table td .missing,#table td .alert{font-weight:400!important}
+#table .section th,#table .section td{background:#e5eff8!important;color:#173f67!important;font-weight:800!important}
+#table .product-heading strong{font-weight:800!important}
+#table .photo{max-width:100%;height:auto;object-fit:contain}
+#table .base-label{color:#173f67!important;font-weight:800!important}
+#ci{padding:14px!important;margin-top:14px!important}
+.ci-card{background:#f3f7fb!important;border:1px solid #d5e1ed!important;border-radius:9px!important}
+.ci-card h4,.ci-sales-line strong{color:#173f67!important;font-weight:800!important}
+.ci-card p,.ci-meta{font-weight:400!important}
+#ci-jump{color:#174875!important;font-weight:700!important}
+#status,#notice{background:#edf4fa!important;color:#244a6e!important;border:1px solid #d5e1ed!important;font-weight:400!important}
+.placeholder{background:#f1f5f9!important;border-color:#cbd9e6!important}
+@media(max-width:720px){.shell{width:calc(100% - 20px)}.hero{padding:14px!important;margin-block:10px!important}.hero-logo{width:56px;height:56px}.filters{padding:10px!important}}
+
+
+/* Final approved refinements: clearer typography, no yellow, numeric table values regular. */
+:root{--accent:#174875!important;--tone:#edf4fa!important}
+#table td,#table td *{font-weight:400!important}
+#table th{font-weight:800!important}
+#table .product-heading strong,#table .row-title,#table .section th,#table .section td{font-weight:800!important}
+.hero h1,h2,.purpose h2,.filter-heading h2,#ci-title,.ci-card h4,.reading-guide summary{font-weight:800!important}
+body,.purpose p,.filter-heading p,.ci-card p,.ci-meta{color:#24445f}
+/* One-page combined PDF: comparison table and the selected SKU's competitive advantages. */
+@media print{
+ @page{size:A4 landscape;margin:7mm}
+ body.print-combined{background:#fff!important;color:#173b5f!important;font-size:9px!important;line-height:1.25!important}
+ body.print-combined *{visibility:hidden!important}
+ body.print-combined #comparison-section,body.print-combined #comparison-section *,
+ body.print-combined #ci,body.print-combined #ci *{visibility:visible!important}
+ body.print-combined #comparison-section{position:relative!important;inset:auto!important;width:100%!important;margin:0 0 5px!important;padding:5px!important;border:0!important;box-shadow:none!important;break-after:avoid!important;page-break-after:avoid!important}
+ body.print-combined #ci{position:relative!important;width:100%!important;margin:4px 0 0!important;padding:5px!important;border:1px solid #d5e1ed!important;box-shadow:none!important;break-before:avoid!important;page-break-before:avoid!important}
+ body.print-combined .comparison-print-heading{display:flex!important;border-bottom:2px solid #174875!important;color:#173b5f!important;font-size:12px!important;padding:0 0 4px!important;margin-bottom:5px!important}
+ body.print-combined .toolbar,body.print-combined .reading-guide,body.print-combined #notice,
+ body.print-combined .comparison-print-button,body.print-combined #ci-print,body.print-combined #ci-jump{display:none!important}
+ body.print-combined #table{overflow:visible!important}
+ body.print-combined #table table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:7px!important}
+ body.print-combined #table th,body.print-combined #table td{padding:2px!important;line-height:1.2!important;overflow-wrap:anywhere!important;font-weight:400!important}
+ body.print-combined #table th{font-weight:700!important}
+ body.print-combined #table .row-title,body.print-combined #table .section th,body.print-combined #table .section td{font-weight:700!important}
+ body.print-combined #table .photo{width:65px!important;height:65px!important;max-height:65px!important;object-fit:contain!important}
+ body.print-combined #ci-title{font-size:11px!important;margin-bottom:3px!important}
+ body.print-combined #ci-content{font-size:7.5px!important;line-height:1.2!important}
+ body.print-combined .ci-meta{margin:2px 0!important;font-size:7px!important}
+ body.print-combined .ci-grid,body.print-combined #criteria-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;margin:3px 0!important}
+ body.print-combined .ci-card{padding:4px!important;border-radius:4px!important;break-inside:avoid!important}
+ body.print-combined .ci-card h4{font-size:8px!important;margin-bottom:2px!important}
+ body.print-combined .ci-card p{font-size:7px!important;line-height:1.2!important}
+ body.print-combined .ci-scroll{overflow:visible!important}
+ body.print-combined .ci-table{min-width:0!important;width:100%!important;font-size:6.5px!important}
+ body.print-combined .ci-table th,body.print-combined .ci-table td{padding:2px!important;line-height:1.15!important}
+ body.print-combined .ci-detail summary{font-size:7px!important}
+ body.print-combined .ci-detail:not([open])>*:not(summary){display:block!important}
+ body.print-combined #ci-content>*{break-inside:avoid!important}
+}
+
+
+
+/* Final responsive refinement: compact comparison table, legible Persian type, regular numeric values. */
+:root{--ink:#173b5f;--muted:#4b6278;--line:#d2deea}
+body{font-family:"Vazirmatn",Tahoma,"Segoe UI",Arial,sans-serif!important;color:#173b5f!important;font-size:14px!important;line-height:1.75!important}
+.hero h1,h2,.purpose h2,.filter-heading h2,#ci-title,.ci-card h4,.reading-guide summary,#table thead th,#table .row-title,#table .section th,#table .section td{font-weight:800!important}
+#table td,#table td *{font-weight:400!important}
+#table table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:clamp(11px,.82vw,13px)!important}
+#table .row-title{width:clamp(112px,12%,158px)!important}
+#table th,#table td{padding:4px 5px!important;line-height:1.38!important;overflow-wrap:anywhere!important}
+#table .photo{width:clamp(82px,9vw,124px)!important;height:clamp(82px,9vw,124px)!important;aspect-ratio:1!important;object-fit:contain!important;margin:0 auto 3px!important;background:transparent!important}
+#table .product-heading{padding:8px 4px!important}
+.table-wrap{overflow-x:visible!important;max-width:100%!important}
+/* Keep the product image itself transparent; do not add a white image tile or frame. */
+#table img.photo{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;mix-blend-mode:normal!important}
+#table .product-heading{background:#edf4fb!important}
+@media(min-width:721px){#table table{min-width:0!important}.comparison{overflow:hidden}}
+@media(max-width:720px){
+ .shell{width:calc(100% - 14px)!important}
+ .hero{padding:12px!important;margin-block:8px!important;gap:9px!important}
+ .hero h1{font-size:17px!important}
+ .hero-logo{width:48px!important;height:48px!important}
+ .filters{grid-template-columns:minmax(0,1fr)!important}
+ .comparison{padding:7px!important}
+ .table-wrap{overflow-x:auto!important;overscroll-behavior-inline:contain!important;-webkit-overflow-scrolling:touch!important}
+ #table table{min-width:calc(88px + var(--products) * 118px)!important;width:max-content!important;font-size:11px!important}
+ #table .row-title{width:88px!important}
+ #table .photo{width:94px!important;height:94px!important}
+ #table th,#table td{padding:4px 3px!important;line-height:1.4!important}
+ #table .product-heading{padding:7px 3px!important}
+}
+@media(min-width:721px) and (max-width:1100px){#table table{font-size:11px!important}#table .photo{width:88px!important;height:88px!important}}
+@media print{
+ body.print-combined #table table{min-width:0!important;width:100%!important;table-layout:fixed!important}
+ body.print-combined #table .photo{width:58px!important;height:58px!important}
+ body.print-combined #table th,body.print-combined #table td{font-size:6.5px!important;padding:1.5px!important;line-height:1.12!important}
+ body.print-combined #ci{zoom:.82!important}
+}
+
+
+/* Targeted fixes requested: rival names readable; keep all other dashboard styling unchanged. */
+#table .product-heading, #table .product-heading span, #table .product-heading strong{color:#173b5f!important;}
+#table .product-heading{background:#edf4fb!important;}
+@media print{
+ body.print-combined main.shell>*:not(#comparison-section):not(#ci){display:none!important}
+ body.print-combined #comparison-section{display:block!important}
+ body.print-combined #ci{display:block!important}
+ body.print-combined #table img.photo{display:block!important;visibility:visible!important;opacity:1!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+}
+
+</style></head>
+<body>
+<header class="hero shell">
+  <div class="hero-brand"><img class="hero-logo" src="./vatanzarin.jpg" alt="لوگوی وطن زرین" width="86" height="86"><div><p class="organization">گروه صنعتی وطن زرین</p>
+  <h1 lang="en" dir="ltr" style="text-align:right">SKU Competitive Benchmark</h1>
+  <p class="subtitle">ارزیابی تطبیقی رقابتی محصولات در سطح SKU</p>
+  <p class="subtitle">مقایسه قیمت، بسته‌بندی و مشخصات فنی با محصولات مشابه در بازار ایران</p></div></div>
+  <span class="updated" id="updated" role="status"></span>
+</header>
+<main class="shell">
+<section class="purpose" aria-labelledby="purpose-title">
+  <h2 id="purpose-title">هدف داشبورد</h2>
+  <p>در این داشبورد می‌توانید محصولات پنبه‌ریز و کیدفول را با محصولات مشابه برندهای رقیب در بازار ایران مقایسه کنید. تصاویر بسته‌بندی، قیمت‌ها و مشخصات فنی کنار هم نمایش داده می‌شوند تا همکاران فروش و بازارسازی تفاوت محصولات را سریع‌تر ببینند و هنگام معرفی محصول به مشتری از اطلاعات آخرین دوره منتشرشده استفاده کنند.</p>
+</section>
+<div class="filter-heading">
+  <div><h2>انتخاب محصول برای مقایسه</h2>
+  <p>ابتدا برند، سپس دسته و محصول را انتخاب کنید. برای محدود کردن مقایسه، برند رقیب را انتخاب کنید.</p></div>
+  <button class="refresh" type="button" id="refresh">به‌روزرسانی</button>
+</div>
+<p id="status" role="status">در حال دریافت داده…</p>
+<section class="filters" aria-label="فیلترهای مقایسه">
+<label>برند محصول<select id="own-brand"><option value="پنبهریز">پنبه‌ریز</option><option value="کیدفول">کیدفول</option></select></label>
+<label>دسته محصول<select id="category"></select></label>
+<label>محصول مبنا<select id="sku"></select></label></section>
+<a id="ci-jump" href="#ci">رفتن به مزیت رقابتی محصول</a><section class="comparison" id="comparison-section" aria-label="جدول مقایسه">
+<div class="comparison-print-heading"><strong>گزارش مقایسه رقابتی محصولات</strong><span id="comparison-print-meta"></span></div>
+<div class="toolbar"><div><h2>مقایسه کنار هم</h2><span id="count"></span></div><button class="refresh comparison-print-button" id="comparison-print" type="button">دریافت PDF مقایسه</button><label>برند رقیب<select id="brand"></select></label><label id="mobile-label">رقیب روی موبایل<select id="rival"></select></label><label class="toggle"><input type="checkbox" id="all"> همه ویژگی‌های این دسته</label></div><details class="reading-guide">
+  <summary>راهنمای خواندن جدول</summary>
+  <ul>
+    <li>ستون «محصول مبنا» همان محصول انتخاب‌شده از پنبه‌ریز یا کیدفول است. هر عکس بالای ستون محصول خودش قرار دارد.</li>
+    <li>«قیمت تبدیلی» قیمت تبدیل‌شده به مبنای مقایسه است. قیمت‌ها و مبنای تبدیل طبق داده مرجع ثبت می‌شوند. «ری‌وت» مقدار رطوبتی است که پس از جذب به سطح برمی‌گردد و در جدول بر حسب گرم نمایش داده می‌شود.</li>
+    <li>«ثبت نشده» یعنی برای آن ویژگی مقداری در منبع داده وارد نشده است.</li>
+  </ul>
+</details><div id="notice" role="status"></div><div id="table" class="table-wrap"></div></section>
+<section id="ci" aria-labelledby="ci-title">
+  <div class="ci-heading"><h2 id="ci-title">مزیت رقابتی</h2></div>
+  <div id="ci-content" aria-live="polite"><p>برای تحلیل، یک محصول مبنا انتخاب کنید.</p></div>
+</section>
+<details id="technical-guide" hidden>
+  <summary>معیارهای ارزیابی عملکرد نوار بهداشتی و پد روزانه</summary>
+  <p class="ci-meta">حدود عددی، معیارهای تعیین‌شده برای این داشبورد هستند. مقایسه فنی به روش، واحد و شرایط یکسان آزمون نیاز دارد.</p>
+  <div id="criteria-list"></div>
+</details>
+</main>
+<script>
+const readPublishedCsv=(()=>{
+function parseCsv(text) {
+  const rows=[];
+  let row=[], value="", quoted=false;
+  const input=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<input.length;i++){
+    const char=input[i];
+    if(char==='"'){
+      if(quoted&&input[i+1]==='"'){value+='"';i++;}
+      else quoted=!quoted;
+    }else if(!quoted&&(char===","||char==="\r"||char==="\n")){
+      row.push(value);value="";
+      if(char!==","){
+        rows.push(row);row=[];
+        if(char==="\r"&&input[i+1]==="\n") i++;
+      }
+    }else value+=char;
+  }
+  if(quoted) throw Error("Incomplete quoted CSV field");
+  if(row.length||value) rows.push([...row,value]);
+  return rows;
+}
+
+const months=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const normalize=value=>String(value??"").trim().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s\u200c]+/g,"");
+const digits=value=>String(value??"").replace(/[۰-۹٠-٩]/g,char=>String(char.charCodeAt(0)%16));
+const numericFields=new Set(["تعداد در بسته","حجم (ml)","طول کل (cm)","عرض میانی (cm)","وزن (g)","ری‌وت (g)","تعداد قطره","سرعت نفوذ (sec)","طول انتشار (cm)","Peeling چسب پشت","ضریب ظرفیت جذب","pH"]);
+function canonicalPeriod(record){
+  const raw=digits(record.Period).trim().replace("/","-");
+  const match=raw.match(/^(14\d{2})-(0?[1-9]|1[0-2])$/);
+  if(match) return match[1]+"-"+match[2].padStart(2,"0");
+  const year=digits(record["سال اطلاعات"]).trim(), month=months.findIndex(name=>normalize(name)===normalize(record["ماه اطلاعات"]));
+  if(/^14\d{2}$/.test(year)&&month>=0) return year+"-"+String(month+1).padStart(2,"0");
+  throw Error("Missing period");
+}
+function csvPayload(text){
+  const [sourceHeader=[],...rows]=parseCsv(text);
+  const header=sourceHeader.map(value=>value.trim());
+  const required=["Comparable_Group_ID","دسته محصول","برند","نام محصول"];
+  if(!required.every(field=>header.includes(field))) throw Error("CSV must publish the monthly product bank");
+  const fields=[...new Set([...header.filter(Boolean),"Period","Product_ID"])];
+  const catalog=new Map(), periods=new Map(), seen=new Set(), bank=[];
+  for(const row of rows){
+    if(!row.some(value=>value.trim())) continue;
+    const entry=Object.fromEntries(header.map((field,index)=>[field,(row[index]??"").trim()]));
+    if(required.every(field=>!entry[field])&&!entry.Product_ID) continue;
+    if(!required.every(field=>entry[field])) throw Error("Incomplete CSV product row");
+    if(/^(draft|پیش‌نویس)$/i.test(entry["وضعیت"]??"")) continue;
+    entry.Period=canonicalPeriod(entry);
+    const group=entry.Comparable_Group_ID, brand=entry["برند"], name=entry["نام محصول"];
+    entry.Product_ID ||= normalize(brand)+":"+normalize(name)+(entry["حجم (ml)"]?":"+digits(entry["حجم (ml)"]):"");
+    const id=JSON.stringify([group,entry.Product_ID]), version=JSON.stringify([entry.Period,id]);
+    if(seen.has(version)) throw Error("Duplicate CSV product and period");
+    seen.add(version);
+    const own=entry.Is_Own_Brand?["true","1","بله"].includes(entry.Is_Own_Brand.toLowerCase()):["پنبهریز","کیدفول"].includes(normalize(brand));
+    catalog.set(id,[entry.Product_ID,group,own]);
+    const published=entry.Published_At;
+    const prior=periods.get(entry.Period);
+    if(!periods.has(entry.Period)||Date.parse(published)>(Date.parse(prior)||0)) {
+      periods.set(entry.Period,published||null);
+    }
+    bank.push(fields.map(field=>{
+      const value=entry[field];
+      if(value===""||value==null) return null;
+      if(field.includes("قیمت")||field.includes("درصد")||numericFields.has(field)){
+        const number=digits(value).replace(/[,٬\s]/g,"").replace("٫",".").replace(/[%٪]$/,"");
+        if(/^-?(?:\d+\.?\d*|\.\d+)$/.test(number)) return Number(number)/(/[%٪]$/.test(value)?100:1);
+      }
+      return value;
+    }));
+  }
+  if(!bank.length) throw Error("CSV contains no products");
+  return {
+    "بانک اطلاعات ماهانه":[fields,...bank],
+    ProductCatalog:[["Product_ID","Comparable_Group_ID","Is_Own_Brand"],...catalog.values()],
+    "انتشار":[["Period","وضعیت","Published_At"],...[...periods].map(([period,published])=>[period,"Published",published])]
+  };
+}
+
+return csvPayload;
+})();
+"use strict";
+const el = id => document.getElementById(id);
+const bankName = "بانک اطلاعات ماهانه";
+const normalize = value => String(value ?? "").toLowerCase().normalize("NFKC")
+  .replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s\u200c\u200d]/g,"");
+const months = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const periodLabel = period => period ? months[Number(period.slice(5))-1]+" "+period.slice(0,4) : "—";
+const validPeriod = period => /^\d{4}-(0[1-9]|1[0-2])$/.test(period);
+const mobile = matchMedia("(max-width:720px)");
+const headers = [
+  ["بسته‌بندی",["نوع بسته‌بندی","تعداد در بسته","حجم (ml)"]],
+  ["قیمت و تخفیف",["قیمت مصرف‌کننده","قیمت مصرف‌کننده تبدیلی","قیمت تولید تبدیلی","میانگین قیمت تمام‌شده نهایی فروشگاه تبدیلی","میانگین درصد تخفیف کل","قیمت تولید","قیمت فروش به مغازه‌دار","درصد تخفیف کل بدون مالیات","قیمت تمام‌شده نهایی فروشگاه"]],
+  ["مشخصات فنی",["طول کل (cm)","عرض میانی (cm)","وزن (g)","ری‌وت (g)","تعداد قطره","سرعت نفوذ (sec)","طول انتشار (cm)","Peeling چسب پشت","ضریب ظرفیت جذب","واکنش مقابل اشعه UV","pH"]]
+];
+const options = (id, choices) => {
+  const control=el(id), prior=control.value;
+  control.replaceChildren(...choices.map(([value,label])=>new Option(label,value)));
+  if(choices.some(([value])=>value===prior)) control.value=prior;
+  control.disabled=choices.length===0;
+};
+const unique = values => [...new Set(values)];
+const missing = value => value == null || String(value).trim()==="";
+const format = (field,value) => {
+  if(missing(value)) return "ثبت نشده";
+  if(typeof value!=="number") return String(value);
+  if(field.includes("درصد")) return new Intl.NumberFormat("en",{style:"percent",maximumFractionDigits:1}).format(value);
+  if(field.startsWith("تاریخ")) return new Intl.DateTimeFormat("fa-IR",{timeZone:"UTC"}).format(new Date(Date.UTC(1899,11,30)+value*86400000));
+  return value.toLocaleString("en",{maximumFractionDigits:2});
+};
+const node = (tag,text,cls) => {
+  const element=document.createElement(tag);
+  if(text!=null) element.textContent=text;
+  if(cls) element.className=cls;
+  return element;
+};
+function records(grid){
+  const [head,...data]=grid;
+  return data.filter(row=>row.some(value=>!missing(value))).map(row=>Object.fromEntries(head.map((field,i)=>[field,row[i]])));
+}
+const key = (group,id) => JSON.stringify([group,id].map(value=>String(value??"").trim()));
+let products=[], releases=[], mapping=[], latest="", activeFields=new Set();
+// Daily L sanitary-pad groups were previously filed under daily liners in the source.
+const productCategories = ["نوار بهداشتی","پد روزانه","ژل بهداشتی","دستمال مرطوب","گوش پاک کن"];
+const dailySanitaryGroups = new Set(["ضخیم روزانه L","روزانه نازکl"].map(normalize));
+function load(payload){
+  activeFields=new Set(payload[bankName][0]);
+  const catalog=new Map();
+  for(const row of records(payload.ProductCatalog)){
+    const id=key(row.Comparable_Group_ID,row.Product_ID);
+    if(catalog.has(id)) throw Error("کلید تکراری در کاتالوگ");
+    catalog.set(id,["true","1","بله"].includes(normalize(row.Is_Own_Brand)));
+  }
+  releases=records(payload["انتشار"]).filter(row=>row["وضعیت"]==="Published"&&validPeriod(row.Period)).sort((a,b)=>b.Period.localeCompare(a.Period));
+  latest=releases[0]?.Period??"";
+  const allowed=new Set(releases.map(row=>row.Period)), identities=new Set();
+  products=records(payload[bankName]).filter(row=>allowed.has(row.Period)).map(row=>{
+    const id=key(row.Comparable_Group_ID,row.Product_ID);
+    const uniqueId=JSON.stringify([row.Period,id]);
+    if(!row.Product_ID||!row.Comparable_Group_ID||!catalog.has(id)||identities.has(uniqueId)) throw Error("شناسه نامعتبر یا تکراری در بانک ماهانه");
+    identities.add(uniqueId);
+    const sourceCategory=normalize(row["دسته محصول"]);
+    const category=sourceCategory==="پدروزانه"&&dailySanitaryGroups.has(normalize(row.Comparable_Group_ID))
+      ? "نوار بهداشتی" : sourceCategory==="محصولاتکودک/کیدفول"
+      ? "دستمال مرطوب" : productCategories.find(item=>normalize(item)===sourceCategory)||row["دسته محصول"];
+    const name = normalize(row["نام محصول"])===normalize("پاک کننده آرایش نرمال")
+      ? "دستمال مرطوب پاک کننده آرایش" : row["نام محصول"];
+    return {...row,sourceName:row["نام محصول"],"دسته محصول":category,"نام محصول":name,id,own:catalog.get(id)||normalize(row["برند"])==="کیدفول"};
+  });
+  mapping=payload.ComparableMapping?.length ? records(payload.ComparableMapping):[];
+  const published=releases[0]?.Published_At;
+  const validTimestamp=typeof published==="string"&&/(Z|[+-]\d\d:\d\d)$/.test(published)&&Number.isFinite(Date.parse(published));
+  const periodText=latest?"دوره داده "+periodLabel(latest):"دوره داده ثبت نشده";
+  const timestamp=validTimestamp?new Intl.DateTimeFormat("fa-IR",{
+    dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Tehran"
+  }).format(Date.parse(published)):"";
+  el("updated").textContent=timestamp?periodText+" · آخرین به‌روزرسانی "+timestamp:periodText;
+  filters();
+}
+function filters(){
+  const period=latest;
+  const selectedBrand=el("own-brand").value;
+  const own=products.filter(row=>row.own&&row.Period===period&&normalize(row["برند"])===selectedBrand);
+  const available=unique(own.map(row=>row["دسته محصول"]));
+  options("category",productCategories.filter(category=>available.includes(category)).map(category=>[category,category]));
+  const choices=own.filter(row=>row["دسته محصول"]===el("category").value);
+  options("sku",choices.map(row=>[row.id,row["نام محصول"]]));
+  render();
+}
+const photoToken=value=>normalize(value)
+  .replace(/[۰-۹]/g,digit=>String(digit.charCodeAt(0)-1776))
+  .replace(/[٠-٩]/g,digit=>String(digit.charCodeAt(0)-1632))
+  .replace(/[\p{P}\p{S}]/gu,"");
+const photoIdentity=(...values)=>JSON.stringify(values.map(photoToken));
+const sheetPhotoRows = [["ضخیم لطیف XL", "PRD-XXL-02", "پنبه ریز", "ضخیم لطیف پنبه ریزXL", "products/aban-fa4368d02d5c8359.webp"], ["ضخیم لطیف XL", "PRD-XXL-03", "مای لیدی", "کلاسیک ضخیم آبی XL", "products/aban-52465edfea9281aa.webp"], ["ضخیم لطیف XL", "PRD-XXL-04", "مولپد", "ضخیم پنبه ایXL", "products/aban-b297ac64fdb48a30.webp"], ["ضخیم لطیف XL", "PRD-XXL-05", "گلریز", "ضخیم پنبه ایXXL", "products/aban-38721d5e41ddb139.webp"], ["ضخیم لطیف L", "PRD-L-02", "پنبه ریز", "لطیف ضخیم L", "products/aban-6a9474b88d07d903.webp"], ["ضخیم لطیف L", "PRD-L-03", "مای لیدی", "کلاسیک بنفشL", "products/aban-2fdeedd11877d81d.webp"], ["ضخیم لطیف L", "PRD-L-04", "مولپد", "ضخیم پنبه ای L", "products/aban-4d49bb638079ac97.webp"], ["ضخیم لطیف L", "PRD-L-05", "مولپد", "ضخیم پنبه ای سری ویژهL", "products/aban-9a4fcee96885b0cb.webp"], ["ضخیم لطیف L", "PRD-D94B4AA134", "گلریز", "ضخیم پنبه ایL", "products/aban-d7465bd2d7733350.webp"], ["ضخیم لطیف L", "PRD-288940CA48", "گودمود", "کلاسیک ضخیم پنبه ایL", "products/aban-abdeb736aa3e3040.webp"], ["نازک لطیف L", "PRD-L-02", "پنبه ریز", "نازک لطیف L", "products/aban-b4d968ec50aee86a.webp"], ["نازک لطیف L", "PRD-L-03", "مولپد", "ماکسی سافت نیمه ضخیم L", "products/aban-cd0b09fb832e53cb.webp"], ["نازک لطیف L", "PRD-L-04", "مولپد", "نیمه ضخیم پنبه ای سری ویژه L", "products/aban-d80639162f0eda43.webp"], ["نازک لطیف L", "PRD-L-05", "مای لیدی", "مکسی به نرمی ابریشم L", "products/aban-61be485ee37b91eb.webp"], ["نازک لطیف L", "PRD-L-06", "گودمود", "مکسی پنبه ای ویژهL", "products/aban-6b540fb6b499de73.webp"], ["همیشه خشک XL", "PRD-XL-02", "پنبه ریز", "ضخیم همیشه خشک XL", "products/aban-968cdc58c690a945.webp"], ["همیشه خشک XL", "PRD-XL-03", "مولپد", "ضخیم خشک و راحت خیلی L", "products/aban-b595a9b787a337b0.webp"], ["همیشه خشک XL", "PRD-XL-04", "تافته", "مشبک ویژه شب تافته", "products/aban-d2c6eff0d083482b.webp"], ["ضخیم روزانه L", "PRD-L-02", "پنبه ریز", "روزانه ضخیم L", "products/aban-32f70c61aa79244a.webp"], ["ضخیم روزانه L", "PRD-L-03", "مولپد", "ضخیم خشک و راحت L", "products/aban-6fa5e323f04b7588.webp"], ["ضخیم روزانه L", "PRD-L-04", "مای لیدی", "کلاسیک صورتیL", "products/aban-e2f4061cacbfefb9.webp"], ["ضخیم روزانه L", "PRD-L-05", "تافته", "مشبک ویژه روز", "products/aban-fad2d08c7651a18c.webp"], ["ضخیم روزانه L", "PRD-L-06", "گودمود", "ضخیم بزرگ L", "products/aban-b23203cdfcd38bd3.webp"], ["ضخیم روزانه L", "PRD-E312A978C9", "گلریز", "ضخیم مشبک L", "products/aban-02b26b9f72708b30.webp"], ["روزانه نازکl", "PRD-l-02", "پنبه ریز", "روزانه نازک L", "products/aban-2df3cc013921308b.webp"], ["روزانه نازکl", "PRD-l-03", "مای لیدی", "مکسی نیمه ضخیم همیشه خشک L", "products/aban-3bd07b2976c712ab.webp"], ["روزانه نازکl", "PRD-l-04", "مولپد", "مکسی نیمه ضخیم خشک و راحت L", "products/aban-a2ae61e88123c40b.webp"], ["روزانه نازکl", "PRD-l-05", "تافته", "خیلی نازک مشبک ویژه روز", "products/aban-0c52bc39a7386b23.webp"], ["ضخیم نرم و با حس خشکی XL", "PRD-XL-02", "پنبه ریز", "ضخیم نرم و با حس خشکی XL", "products/aban-c8bf8fbaab95d2b1.webp"], ["ضخیم نرم و با حس خشکی XL", "PRD-XL-03", "تافته", "نوار بهداشتی ویژه شب کتانی", "products/aban-f671bd3896c779fd.webp"], ["نازک شبانه L", "PRD-L-02", "پنبه ریز", "شبانه نازک L", "products/aban-04c30333bf2cc1be.webp"], ["نازک شبانه L", "PRD-L-03", "تافته", "خیلی نازک کتانی ویژه روز", "products/aban-30c6bdfc6dcc4df3.webp"], ["پرومکس ضخیم لطیف XXL", "PRD-XXL-02", "پنبه ریز", "پرومکس لطیف ضخیمXXL", "products/aban-6ed6723cb6bdd318.webp"], ["پرومکس ضخیم لطیف XXL", "PRD-XXL-03", "مای لیدی", "سوپر پد کتانXXL", "products/aban-4b249d4d4f981278.webp"], ["پرومکس نازک لطیفXXL", "PRD-XXL-02", "پنبه ریز", "پرومکس لطیف نازکXXL", "products/aban-a1d2bb553c1034ee.webp"], ["پرومکس ضخیم نرم و با حس خشکیXXL", "PRD-XXL-02", "پنبه ریز", "پرومکس شبانه ضخیمXXL", "products/aban-9b39cb56fecf5eaf.webp"], ["پرومکس ضخیم نرم و با حس خشکیXXL", "PRD-XXL-03", "مای لیدی", "سوپر پد همیشه خشک XXL", "products/aban-668a6b1a0714010c.webp"], ["پرومکس ضخیم نرم و با حس خشکیXXL", "PRD-XXL-04", "تافته", "یلدا کتانی ویژه شب XXL", "products/aban-8e77c8d6ddf4186d.webp"], ["پرومکس نازک نرم و با حس خشکی XX", "PRD-XX-02", "پنبه ریز", "پرومکس شبانه نازکXXL", "products/aban-bcadaa1c82c7ff7a.webp"], ["پد روزانه کیسه ای متوسط", "PRD--02", "پنبه ریز", "پد روزانه متوسط کیسه ای", "products/aban-5273981011394ae7.webp"], ["پد روزانه کیسه ای متوسط", "PRD--03", "تافته", "پد روزانه کتانی 40عددی", "products/aban-8183dff0d67307a9.webp"], ["پد روزانه کیسه ای متوسط", "PRD--04", "تافته", "پد روزانه کتانی 20عددی", "products/aban-3b1c51ccc4f2d512.webp"], ["پد روزانه کیسه ای متوسط", "PRD--05", "تافته", "پد روزانه پنتی پلاس خیلی نازک به نرمی کتان", "products/aban-048b738a827035bd.webp"], ["پد روزانه کیسه ای متوسط", "PRD--06", "مولپد", "پد روزانه کیسه ای سازگار با پوست", "products/aban-93efa394fc468a34.webp"], ["پد روزانه کیسه ای متوسط", "PRD--07", "مولپد", "پد روزانه کیسه ای طراوت روزانه", "products/aban-640bcc00568ce540.webp"], ["پد روزانه کیسه ای بزرگ", "PRD--02", "پنبه ریز", "پد روزانه بزرگ کیسه ای", "products/aban-aca0ea213e9baaa1.webp"], ["پد جعبه ای متوسط", "PRD--02", "پنبه ریز", "پد روزانه متوسط جعبه‌ای", "products/aban-547cdcd40cf62ec4.webp"], ["ژل بهداشتی حساس", "PRD--03", "پنبه ریز", "حساس بانوان", "products/aban-e9c3ca2f96ba2ad9.webp"], ["ژل بهداشتی حساس", "PRD-5E4327003A", "هیدرودرم", "whita femme", "products/aban-b51c805e3ee3c7ba.webp"], ["ژل بهداشتی حساس", "PRD--05", "هیدرودرم", "التیام بخش جهت مخاط دارای خارش و سوزش Funga-8", "products/aban-bfead7fad204ff40.webp"], ["ژل بهداشتی حساس", "PRD--06", "هیدرودرم", "بسیار ملایم sensi", "products/aban-a1a3006165bf7f09.webp"], ["ژل بهداشتی حساس", "PRD--07", "اس وی آی", "هایپوآلرژنیک Fungal Stop", "products/aban-86c5c7bd13fc8a6c.webp"], ["ژل بهداشتی نرمال", "PRD--03", "پنبه ریز", "نرمال بانوان", "products/aban-37a8181343927e90.webp"], ["ژل بهداشتی نرمال", "PRD-A9B0C64B4E", "ژنوبایوتیک", "بانوان", "products/aban-a1524889a74b16b9.webp"], ["ژل بهداشتی نرمال", "PRD--06", "هیدرودرم", "مدل Quadra Action", "products/aban-c41dc711557b1e2a.webp"], ["ژل بهداشتی نرمال", "PRD--08", "وچه", "بانوان وچه", "products/aban-a1a5172021299a04.webp"], ["ژل بهداشتی نرمال", "PRD-55571090F1", "لافارر", "مدل 01 مناسب برای دوشیزگان", "products/aban-5c93db49fc42a175.webp"], ["دستمال مرطوب آرایش نرمال", "PRD--03", "پنبه ریز", "دستمال مرطوب پاک کننده آرایش", "products/aban-073f9c8e687ed93e.webp"], ["دستمال مرطوب آرایش نرمال", "PRD--04", "دافی", "پاک کننده ارایش دافی 20 عددی بسته ایی", "products/aban-5c2b6132feb4e8ed.webp"], ["دستمال مرطوب آرایش نرمال", "PRD--05", "گودمود", "پاک کننده ارایش ویتامینه 20 عددی بسته ایی", "products/aban-19096e048369972e.webp"], ["دستمال مرطوب آرایش نرمال", "PRD--06", "لوسین", "پاک کننده ارایش 20 عددی بسته ایی(تونر)", "products/aban-079c5ce3ec78400a.webp"], ["دستمال مرطوب آرایش نرمال", "PRD--07", "بانیو", "آرايشي بسته اي25 عددي", "products/aban-2a322b9d93811841.webp"], ["دستمال مرطوب آرایش نرمال", "PRD--08", "بیول", "آرایش بسته ای 20 تایی پوست مختلط", "products/aban-f9ec176cd8967e4d.webp"], ["دستمال مرطوب دست و صورت", "PRD--03", "پنبه ریز", "دستمال مرطوب دست و صورت نرمال", "products/aban-6316b88d167cfb35.webp"], ["دستمال مرطوب دست و صورت", "PRD--04", "تنو", "آنتی باکتریال معطر 20 عددی", "products/aban-d4c6215b70992204.webp"], ["دستمال مرطوب دست و صورت", "PRD--05", "وی کر", "دستمال دست و صورت کودک 12 عددی اسپرت", "products/aban-dd9eeab73c5eeb4a.webp"], ["دستمال مرطوب دست و صورت", "PRD--06", "پانو", "دست و صورت 15 عددی بسته ای", "products/aban-1dfc71d5d4d16dd6.webp"], ["دستمال مرطوب دست و صورت", "PRD--07", "کلین آپ", "دست و صورت آنتی باکتریال", "products/aban-e2acf4199249d65c.webp"], ["دستمال مرطوب دست و صورت", "PRD--08", "مای لیدی", "دستمال مرطوب پاک کننده صورت مناسب انواع پوست (روز)", "products/aban-c6674608ee9e1e81.webp"], ["دستمال مرطوب دست و صورت", "PRD--09", "مای لیدی", "دستمال مرطوب پاک کننده صورت مناسب انواع پوست (شب)", "products/aban-1f7ad24238142a29.webp"], ["دستمال مرطوب دست و صورت", "PRD-52B6A395E6", "دافی", "دست و صورت بسته ای دافی 12 برگ", "products/aban-8db117987a6d5a63.webp"], ["دستمال مرطوب بانوان حساس", "PRD--03", "پنبه ریز", "دستمال مرطوب بانوان حساس", "products/aban-4908cb4a63da0139.webp"], ["دستمال مرطوب بانوان نرمال", "PRD--03", "پنبه ریز", "دستمال مرطوب بانوان نرمال", "products/aban-bac99899103e444a.webp"], ["دستمال مرطوب بانوان نرمال", "PRD--04", "لوسین", "پاک کننده بهداشتی بانوان 20 عددی بسته ای", "products/aban-439dcda794914ce8.webp"], ["دستمال مرطوب بانوان نرمال", "PRD-77F28AB40D", "دافی", "بانوان 20 عددی بسته ای", "products/aban-dcc4ab8e0cee8fd1.webp"], ["کیدفول نرم کننده و پاک کننده", "PRD--03", "کیدفول", "پاک کننده و نرم کننده", "products/aban-918016e18b82e7f3.webp"], ["کیدفول نرم کننده و پاک کننده", "PRD--04", "مای بی بی", "کودک حاوی ویتامین E", "products/aban-7ee572dad7acaf92.webp"], ["کیدفول نرم کننده و پاک کننده", "PRD--05", "مولفیکس", "ایزوتونیک حس طراوت 20 عددی درب دار", "products/aban-0c3a411c86bc005c.webp"], ["کیدفول تعویض پوشک", "PRD--03", "کیدفول", "تعویض پوشک", "products/aban-daec7e3b989c1157.webp"], ["کیدفول تعویض پوشک", "PRD--04", "مای بی بی", "کودک برای پوست های حساس 20 عددی", "products/aban-42bd154a6740e9d5.webp"], ["کیدفول 99.5 درصد آب", "PRD-99-5-03", "کیدفول", "99.5درصد آب", "products/aban-7608447497224c0a.webp"], ["کیدفول 99.5 درصد آب", "PRD-99-5-04", "مولفیکس", "ایزوتونیک نوزادی غنی شده با آب 20 عددی بسته ای", "products/aban-bb3067939a4f5b98.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-03", "پنبه ریز", "بزرگسال 100 لیوانی", "products/aban-297dc028e3ed5bf9.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-04", "یونی", "بزرگسال 100 لیوانی", "products/aban-b3e67e9931f177dd.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-05", "اینستاهیل", "بزرگسال 100 لیوانی", "products/aban-23b3ceb1378cbe21.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-06", "فیروز", "100 عددی لیوانی", "products/aban-38708dcd1b0af302.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-07", "گل ارکید", "100 عددی لیوانی", "products/aban-bbfd436489cdbf31.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-08", "لوینا", "100 عددی لیوانی", "products/aban-d7631f14f1fd25a1.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-09", "اسکارد", "100 عددی لیوانی", "products/aban-6d4b144921af1154.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-10", "پاتریکس", "100 عددی لیوانی", "products/aban-d396c3cb04719d9b.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-11", "دکتر ایست", "100 عددی لیوانی", "products/aban-499cf7c83daf9e23.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-12", "دینا", "100 عددی لیوانی", "products/aban-f6e5a65a036232ae.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-13", "عالیناز", "بزرگسال 80 لیوانی", "products/aban-154b81a9b99d3e4d.webp"], ["گوش پاک کن 100 لیوان", "PRD-100-14", "نازنیکا", "بزرگسال 100 لیوانی", "products/aban-5e9117496e437d4e.webp"], ["گوش پاک کن 200 لیوان", "PRD-200-03", "پنبه ریز", "بزرگسال 200 عددی لیوانی", "products/aban-32e9faacd97e713a.webp"], ["گوش پاک کن 200 لیوان", "PRD-200-04", "نازنیکا", "بزرگسال 200 عددی لیوانی", "products/aban-116679a45bae73e9.webp"], ["گوش پاک کن آرایشی 50 عددی", "PRD-50-03", "پنبه ریز", "آرایشی 50 عددی لیوانی", "products/aban-5ab3cd40c8ba7c33.webp"], ["گوش پاک کن آرایشی 50 عددی", "PRD-50-04", "اینستاهیل", "آرایشی 100 عددی لیوانی", "products/aban-b3b47664deeb5a45.webp"], ["گوش پاک کن مکعبی 200", "PRD-200-03", "پنبه ریز", "بزرگسال 200 عددی مکعبی", "products/aban-cf3fab872f6a6e40.webp"], ["گوش پاک کن مکعبی 200", "PRD-200-04", "دینا", "بزرگسال 200 عددی مکعبی", "products/aban-fe51f4b205292ee9.webp"], ["گوش پاک کن مکعبی 200", "PRD-200-05", "اینستاهیل", "بزرگسال 200 عددی مکعبی", "products/aban-a677233eee5bb1f8.webp"], ["گوش پاک کن مکعبی100", "PRD-100-03", "پنبه ریز", "بزرگسال 100 مکعبی", "products/aban-8b79b33f8460d6e5.webp"], ["گوش پاک کن مکعبی 50", "PRD-50-03", "پنبه ریز", "بزرگسال 50 عددی مکعبی", "products/aban-931df8b2ad8d3fed.webp"], ["گوش پاک کن نوزادی 60", "PRD-60-03", "پنبه ریز", "کودک 60 عددی", "products/aban-5d52d64d1645bf72.webp"], ["گوش پاک کن نوزادی 60", "PRD-60-04", "اینستاهیل", "کودک 60 عددی", "products/aban-de7e21382de28844.webp"]];
+const sheetPhotoPaths=new Map();
+for(const [group,sku,brand,name,path] of sheetPhotoRows){
+  const id=photoIdentity(group,sku,brand,name);
+  sheetPhotoPaths.set(id,sheetPhotoPaths.has(id)?null:path);
+}
+// Fallback keys tolerate harmless differences in product-name spelling while
+// retaining ambiguity protection when a SKU is reused.
+const uniquePhotoMap=(keyFn)=>{
+  const map=new Map();
+  for(const [group,sku,brand,name,path] of sheetPhotoRows){
+    const key=keyFn(group,sku,brand,name);
+    map.set(key,map.has(key)?null:path);
+  }
+  return map;
+};
+const photoByGroupSku=uniquePhotoMap((group,sku)=>photoIdentity(group,sku));
+const photoBySkuBrand=uniquePhotoMap((group,sku,brand)=>photoIdentity(sku,brand));
+const thinLatifAlias=photoIdentity("نازک لطیف L","PRD-L-02","پنبه‌ریز","نازک لطیف L");
+const thinLatifOriginal=photoIdentity("نازک لطیف L","PRD-L-02","پنبه‌ریز","لطیف نازک L");
+function productPhoto(product,index){
+  const id=photoIdentity(product.Comparable_Group_ID,product.Product_ID,product["برند"],product.sourceName);
+  const exact=sheetPhotoPaths.get(id===thinLatifOriginal?thinLatifAlias:id);
+  const legacy= id===photoIdentity("دستمال مرطوب آرایش نرمال","PRD--03","پنبه‌ریز","پاک کننده آرایش نرمال")
+      ?sheetPhotoPaths.get(photoIdentity("دستمال مرطوب آرایش نرمال","PRD--03","پنبه‌ریز","دستمال مرطوب پاک کننده آرایش")):null;
+  const path=exact||legacy||photoByGroupSku.get(photoIdentity(product.Comparable_Group_ID,product.Product_ID))
+    ||photoBySkuBrand.get(photoIdentity(product.Product_ID,product["برند"]));
+  const placeholder=()=>node("div","تصویر ثبت نشده","photo placeholder");
+  const validPath=typeof path==="string"&&/^products\/(?:[\w-]+\/)*[\w.-]+\.(webp|png|jpe?g)$/i.test(path);
+  const source=validPath?"./"+path:"";
+  if(!source) return placeholder();
+  const image=node("img",null,"photo");
+  image.alt=product["نام محصول"];
+  image.loading=index===0?"eager":"lazy";
+  image.decoding="async";
+  image.addEventListener("error",()=>image.replaceWith(placeholder()),{once:true});
+  image.src=source;
+  return image;
+}
+function render(){
+  const period=latest;
+  const base=products.find(row=>row.own&&row.Period===period&&row.id===el("sku").value);
+  el("comparison-print-meta").textContent=base
+    ? "محصول مبنا: "+label(base)+" · دوره داده: "+periodLabel(period)
+    : "محصولی برای مقایسه انتخاب نشده است";
+  const pinned=base?mapping.filter(row=>row.Period===period&&key(row.Base_Group_ID,row.Base_Product_ID)===base.id):[];
+  const rivals=base?products.filter(row=>!row.own&&row.Period===period&&(pinned.length?pinned.some(link=>key(link.Rival_Group_ID,link.Rival_Product_ID)===row.id):row.Comparable_Group_ID===base.Comparable_Group_ID)):[];
+  options("brand",[["","همه برندها"],...unique(rivals.map(row=>row["برند"])).map(brand=>[brand,brand])]);
+  const filtered=rivals.filter(row=>!el("brand").value||row["برند"]===el("brand").value);
+  options("rival",filtered.map(row=>[row.id,row["برند"]+" · "+row["نام محصول"]]));
+  el("count").textContent=base?filtered.length+" کالای رقیب":"";
+  el("notice").textContent=!base?(!products.some(row=>row.Period===period)?"برای "+periodLabel(period)+" داده‌ای ثبت نشده است.":"محصولی برای فیلترهای انتخابی پیدا نشد."):(!rivals.length?"برای این محصول در دوره انتخابی رقیبی ثبت نشده است.":"");
+  el("table").replaceChildren();
+  if(!base){renderIntelligence(null,[]);return;}
+  const columns=[base,...(mobile.matches?filtered.filter(row=>row.id===el("rival").value):filtered)];
+  const table=node("table");
+  table.style.setProperty("--products",columns.length);
+  const top=table.createTHead().insertRow();
+  top.append(node("th","ویژگی محصول","row-title"),...columns.map((item,index)=>{
+    const cell=node("th",null,index===0?"product-heading base":"product-heading");
+    cell.scope="col";
+    if(index===0) cell.append(node("span","محصول مبنا","base-label"));
+    cell.append(productPhoto(item,index),node("span",item["برند"]),node("strong",item["نام محصول"]));
+    return cell;
+  }));
+  const categoryRows=products.filter(row=>row.Period===period&&
+    normalize(row["دسته محصول"])===normalize(base["دسته محصول"]));
+  const body=table.createTBody();
+  for(const [section,fields] of headers){
+    const visible=fields.filter(field=>
+      activeFields.has(field)&&
+      categoryRows.some(row=>!missing(row[field]))&&
+      (el("all").checked||columns.some(row=>!missing(row[field])))
+    );
+    if(!visible.length) continue;
+    const heading=body.insertRow(); heading.className="section";
+    heading.append(node("th",section,"row-title"));
+    columns.forEach((_,index)=>heading.append(node("td","",index===0?"base":"")));
+    for(const field of visible){
+      const row=body.insertRow(), label=node("th",field,"row-title");
+      label.scope="row"; row.append(label);
+      columns.forEach((product,index)=>{
+        const value=product[field], suspect=field.includes("قیمت")&&value===0;
+        const cell=node("td",null,index===0?"base":"");
+        cell.append(node("span",suspect?"0 · نیازمند تأیید":format(field,value),suspect?"alert":missing(value)?"missing":""));
+        row.append(cell);
+      });
+    }
+  }
+  table.style.setProperty("--comparison-rows",body.rows.length);
+  el("table").append(table);
+  renderIntelligence(base,columns.slice(1));
+}
+el("own-brand").addEventListener("change",filters);
+el("category").addEventListener("change",filters);
+el("sku").addEventListener("change",()=>{
+  render();
+  if(el("table").firstElementChild) el("table").scrollIntoView({block:"start",inline:"nearest"});
+});
+for(const id of ["brand","rival","all"]) el(id).addEventListener("change",render);
+mobile.addEventListener("change",render);
+const sheetCsvUrl="https://docs.google.com/spreadsheets/d/e/2PACX-1vSmQObsB0kg6-OcO7MGBKVqzayXyweqvzpZKClZ_hhBCg50IlhiNVIYgf0R_9l7fw/pub?output=csv";
+let lastCsv=null;
+async function refresh(){
+  const button=el("refresh"),status=el("status");
+  if(button.disabled) return;
+  button.disabled=true;
+  status.textContent="در حال به‌روزرسانی اطلاعات…";
+  try{
+    const url=new URL(sheetCsvUrl);
+    url.searchParams.set("_",String(Date.now()));
+    const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(15000)});
+    if(!response.ok) throw Error("دریافت CSV ناموفق بود");
+    const csv=await response.text();
+    if(csv!==lastCsv){
+      load(readPublishedCsv(csv));
+      lastCsv=csv;
+    }
+    status.textContent="به‌روزرسانی با موفقیت انجام شد · "+new Intl.DateTimeFormat("fa-IR",{
+      timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit"
+    }).format(new Date());
+  }catch(error){
+    status.textContent=lastCsv?"به‌روزرسانی انجام نشد؛ آخرین اطلاعات دریافت‌شده نمایش داده می‌شود.":
+      "به‌روزرسانی ناموفق بود. لطفاً بعداً دوباره تلاش کنید.";
+    console.error(error);
+  }finally{
+    button.disabled=false;
+  }
+}
+const insufficient = "اطلاعات کافی برای ارزیابی وجود ندارد";
+const retail = "قیمت مصرف‌کننده";
+const countField = "تعداد در بسته";
+const volumeField = "حجم (ml)";
+const dimensions = ["طول کل (cm)", "عرض میانی (cm)"];
+const criteria = [
+  ["ری‌وت (g)", "مایع بازگشتی به سطح پس از جذب. مقدار کمتر در شرایط آزمون یکسان نشان‌دهنده خشکی بیشتر سطح است. حد تعیین‌شده حداکثر ۱ گرم است.", -1, [0,1]],
+  ["سرعت نفوذ (sec)", "زمان عبور مایع از سطح به لایه جاذب. زمان کمتر در شرایط آزمون یکسان نشان‌دهنده نفوذ سریع‌تر است.", -1],
+  ["طول انتشار (cm)", "طول پخش مایع در هسته جاذب. تفسیر آن به ابعاد و طراحی هسته وابسته است.", 0],
+  ["ضریب ظرفیت جذب", "مقدار جذب و نگه‌داری مایع نسبت به وزن اولیه. ضریب بالاتر در آزمون هم‌روش نشان‌دهنده ظرفیت ثبت‌شده بیشتر است.", 1],
+  ["واکنش مقابل اشعه UV", "واکنش ظاهری محصول به نور فرابنفش، از جمله تغییر رنگ. نتیجه باید طبق روش آزمون تفسیر شود.", 0],
+  ["Peeling چسب پشت", "نیروی لازم برای جدا کردن محصول پس از چسباندن. محدوده تعیین‌شده ۰٫۸ تا ۳ در مقیاس آزمون منبع است.", 0, [0.8,3]],
+  ["pH", "شاخص اسیدی یا قلیایی بودن نمونه. محدوده تعیین‌شده برای این ارزیابی ۵٫۸ تا ۷٫۵ است.", 0, [5.8,7.5]]
+];
+const technicalFields = headers[2][1];
+const identityFields = [...dimensions, volumeField, countField, "نوع بسته‌بندی"];
+const label = p => p["برند"]+" · "+p["نام محصول"];
+const num = (p,f) => !missing(p[f]) && Number.isFinite(Number(p[f])) ? Number(p[f]) : null;
+const positive = (p,f) => num(p,f)>0 ? num(p,f) : null;
+const number = n => n.toLocaleString("en",{maximumFractionDigits:2});
+const delta = n => (n>0?"+":"")+number(n);
+const unitPrice = p => {
+  const price=positive(p,retail), count=positive(p,countField), volume=positive(p,volumeField);
+  if(price && Number.isInteger(count) && !volume) return {basis:"عدد", value:price/count};
+  if(price && volume && (!count || count===1)) return {basis:"میلی‌لیتر", value:price/volume};
+  return null;
+};
+function assessRival(base,rival){
+  const sameCategory=normalize(base["دسته محصول"])===normalize(rival["دسته محصول"]);
+  const sameGroup=base.Comparable_Group_ID===rival.Comparable_Group_ID;
+  const fields=[...identityFields,...technicalFields.filter(f=>!identityFields.includes(f))];
+  const differences=fields.filter(f=>!missing(base[f])&&!missing(rival[f])&&normalize(base[f])!==normalize(rival[f]));
+  const sizeMismatch=[...dimensions,volumeField].some(f=>{
+    const a=positive(base,f), b=positive(rival,f);
+    return a&&b&&Math.abs(a-b)/Math.max(a,b)>0.1;
+  });
+  return {rival,comparable:sameCategory&&sameGroup&&!sizeMismatch,differences,
+    reason:!sameCategory?"دسته متفاوت":!sameGroup?"گروه متفاوت":sizeMismatch?"اختلاف ابعاد یا حجم بیش از ۱۰٪":""};
+}
+const convertedFinal = "میانگین قیمت تمام‌شده نهایی فروشگاه تبدیلی";
+const finalPrice = "قیمت تمام‌شده نهایی فروشگاه";
+function kidfulSellingPoint(base){
+  const name=normalize(base["نام محصول"]);
+  const count=positive(base,countField);
+  const common="فاقد الکل، پارابن و صابون است. پارچه ۵۰ گرم بر مترمربع دارد و برای مقاومت در برابر پارگی و ریش‌ریش شدن طراحی شده است. طبق اطلاعات محصول، فرمولاسیون آن تأییدیه انجمن پزشکان اطفال دارد";
+  if(name.includes("تعویضپوشک")){
+    const size=count===25?"۱۸ × ۲۰":count===72?"۲۴ × ۱۵":"";
+    const sizeText=size?" هر ورق "+size+" سانتی‌متر است و نسبت به اندازه رایج ۲۰ × ۱۵ سانتی‌متر، سطح بیشتری برای پاک کردن دارد.":"";
+    return ["زینک و ویتامین E","برای پاک کردن موقع تعویض پوشک، برای سن ۰ تا ۳ سال و پوست حساس معرفی شده است. زینک و ویتامین E دارد و pH آن برای پوست تنظیم شده است."+sizeText,
+      "من برای تعویض پوشک، این مدل کیدفول رو پیشنهاد می‌کنم."+(size?" هر ورقش "+size+" سانتی‌متره و موقع پاک کردن سطح بیشتری رو پوشش می‌ده.":"")+" زینک و ویتامین E داره و برای پوست حساس کودک طراحی شده. پارچه‌اش هم برای مقاومت در برابر پارگی طراحی شده",common];
+  }
+  if(name.includes("نرمکننده")){
+    return ["شی‌باتر و ویتامین‌های E، B3 و B5","برای پاک کردن و نرم کردن پوست معمولی تا حساس کودک ۱ تا ۵ سال معرفی شده است. حاوی شی‌باتر، عصاره پنبه، آلوئه‌ورا و بابونه و ویتامین‌های E، B3 و B5 است. اندازه هر ورق ۲۰ × ۱۵ سانتی‌متر است",
+      "اگه دنبال دستمالی هستید که هم پوست کودک رو تمیز کنه و هم به نرم موندنش کمک کنه، این مدل شی‌باتر و عصاره پنبه، آلوئه‌ورا و بابونه داره",common];
+  }
+  if(name.includes("آب")&&name.includes("99.5")){
+    return ["۹۹٫۵٪ آب دیونیزه و عصاره ابریشم","فرمول این مدل ۹۹٫۵٪ آب دیونیزه و عصاره ابریشم دارد. برای پاک کردن دست، صورت و بدن و برای سن ۰ تا ۶ سال معرفی شده است",
+      "اگه دستمالی با پایه آبی می‌خواید که برای دست، صورت و بدن کودک هم بشه استفاده کرد، این مدل ۹۹٫۵ درصد آب دیونیزه و عصاره ابریشم داره",common];
+  }
+  return [];
+}
+function isCup100(base){
+  if(normalize(base["برند"])!=="پنبهریز"||normalize(base["دسته محصول"])!=="گوشپاککن") return false;
+  const identity=normalize(base["نام محصول"]+" "+base.Comparable_Group_ID)
+    .replace(/[۰-۹٠-٩]/g,digit=>String("۰۱۲۳۴۵۶۷۸۹".includes(digit)?
+      "۰۱۲۳۴۵۶۷۸۹".indexOf(digit):"٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+  return positive(base,countField)===100&&identity.includes("لیوان")&&!identity.includes("آرایشی");
+}
+function productSellingPoint(base){
+  if(normalize(base["برند"])==="کیدفول") return kidfulSellingPoint(base);
+  if(normalize(base["برند"])!=="پنبهریز") return [];
+  const category=normalize(base["دسته محصول"]);
+  const name=normalize(base["نام محصول"]);
+  if(category==="نواربهداشتی"){
+    const variant=name+normalize(base.Comparable_Group_ID);
+    const mesh=variant.includes("همیشهخشک")||dailySanitaryGroups.has(normalize(base.Comparable_Group_ID));
+    const softDry=variant.includes("نرموباحسخشکی")||variant.includes("نرمباحسخشکی");
+    const gentle=variant.includes("لطیف");
+    const guidance=mesh
+      ?"لایه رویی مشبک کمک می‌کند مایع سریع‌تر از سطح نوار عبور کند. این مدل برای کسانی مناسب‌تر است که خونریزی‌شان گاهی ناگهانی و پرحجم شروع می‌شود. اگر بافت مشبک پوست مشتری را اذیت می‌کند، مدل نرم با حس خشکی را پیشنهاد دهید"
+      :softDry
+      ?"این مدل نرمی رویه را با انتقال سریع مایع ترکیب می‌کند. اگر مشتری هم رویه نرم می‌خواهد و هم انتقال سریع مایع، این مدل را پیشنهاد دهید. این سری تأییدیه درماتست آلمان و تأییدیه انجمن متخصصین زنان و زایمان ایران دارد"
+      :gentle
+      ?"رویه به نرمی پنبه دارد و سری لطیف تأییدیه درماتست آلمان دارد. این رویه برای وقتی طراحی شده که نرمی اولویت دارد و انتقال مایع در آن متوسط است. اگر مشتری انتقال سریع‌تر مایع را می‌خواهد، مدل نرم و با حس خشکی را پیشنهاد دهید"
+      :"";
+    const common="شیارهای روی نوار به هدایت مایع و کاهش احتمال سرریز کمک می‌کنند. همه نوارهای بهداشتی پنبه‌ریز به دلیل استفاده از پودر جاذب SAP، ویژگی ضدبو دارند";
+    const fullMoon=name.includes("پرومکس")&&(name.includes("xxl")||variant.includes("xxl"))?
+      "علامت ماه کامل روی بسته‌بندی نشان‌دهنده ۱۲ ساعت محافظت اعلام‌شده برای پرومکس XXL است. این ویژگی برای کسانی مطرح می‌شود که به‌ویژه در روزهای خونریزی پرحجم نگران نشتی هستند":"";
+    if(name.includes("پرومکس")) return ["پشت پهن و کاور تکی",guidance,
+      "پشتش پهنه و هر نوار جداگانه تا شده و کاور داره، برای همین راحت توی کیف جا می‌گیره",
+      "پشت پهن سطح پوشش را بیشتر می‌کند. حتی مدل ضخیم هم جداگانه تا شده و کاور دارد و راحت در کیف جا می‌گیرد. "+common,fullMoon];
+    if(softDry) return ["رویه نرم با حس خشکی",guidance,
+      "اگه هم رویه نرم می‌خواید و هم می‌خواید مایع زودتر از سطح نوار عبور کنه، من این مدل رو پیشنهاد می‌کنم", 
+      (name.includes("xl")?"پشت پهن این مدل سطح پوشش را بیشتر می‌کند. ":"")+common];
+    if(mesh) return ["رویه مشبک برای انتقال سریع مایع",guidance,
+      "اگه خونریزی‌تون گاهی ناگهانی و پرحجمه و بافت مشبک پوستتون رو اذیت نمی‌کنه، این مدل رو پیشنهاد می‌کنم. رویه مشبکش کمک می‌کنه مایع سریع‌تر از سطح نوار رد بشه. اگه بافت مشبک پوستتون رو اذیت می‌کنه، مدل نرم با حس خشکی رو پیشنهاد می‌کنم",common];
+    if(gentle) return ["رویه به نرمی پنبه",guidance,
+      "اگه نرمی رویه براتون مهمه و خونریزی‌تون معمولاً متعادله، من سری لطیف رو پیشنهاد می‌کنم. رویه‌اش به نرمی پنبه‌ست",common];
+    return ["شیارهای هدایت مایع","","این مدل شیار هدایت مایع داره و به خاطر پودر جاذب SAP ویژگی ضدبو داره",common];
+  }
+  if(category==="ژلبهداشتی"){
+    if(name.includes("حساس")) return ["شوینده ملایم و فرمول پری‌بیوتیک","مدل حساس فرمول پری‌بیوتیک و هیپوآلرژنیک دارد. شوینده آن منیزیم لورت سولفات است و ترکیبات گیاهی و آبرسان هم دارد. این ژل فاقد الکل، صابون و پارابن است","اگه مدل ملایم می‌خواید، مدل حساس ترکیبات آبرسان هم داره"];
+    if(name.includes("نرمال")) return ["ترکیبات گیاهی و آبرسان","مدل نرمال با آمونیوم لورت سولفات به‌عنوان شوینده و ترکیبات گیاهی و آبرسان فرموله شده و فاقد الکل، صابون و پارابن است","این مدل ترکیبات گیاهی و آبرسان داره و بدون صابون و الکله"];
+  }
+  if(category==="دستمالمرطوب"){
+    if(name.includes("آرایش")) return ["پاک‌کنندگی ۹۹٫۵٪ آرایش طبق مستند محصول، همراه با آبرسانی","طبق مستند محصول، ۹۹٫۵٪ آرایش را پاک می‌کند. این دستمال علاوه بر پاک کردن آرایش به آبرسانی و مراقبت از پوست کمک می‌کند. فرمول آن حاوی عصاره بابونه و روغن درخت چای است","طبق اطلاعات محصول، ۹۹٫۵ درصد آرایش رو پاک می‌کنه. عصاره بابونه و روغن درخت چای هم داره و به آبرسانی پوست کمک می‌کنه"];
+    if(name.includes("دستوصورت")) return ["پاک‌کنندگی و نرم‌کنندگی دست و صورت","علاوه بر پاک کردن دست و صورت، ترکیبات آبرسان، نرم‌کننده و مراقبت‌کننده پوست دارد تا پوست پس از پاک کردن نرم‌تر بماند","برای تمیز کردن دست و صورته و ترکیبات نرم‌کننده هم داره"];
+    if(name.includes("بانوان")&&name.includes("حساس")) return ["پاک‌کردن بدون نیاز به آب","مدل حساس بانوان با فرمول پری‌بیوتیک و هیپوآلرژنیک معرفی شده است. مکمل ژل مدل حساس است و در مواقعی که آب در دسترس نیست، به آبکشی نیاز ندارد","وقتی آب در دسترس نیست، این مدل نیاز به آبکشی نداره"];
+    if(name.includes("بانوان")&&name.includes("نرمال")) return ["فرمول پری‌بیوتیک","مدل نرمال بانوان با فرمول پری‌بیوتیک عرضه می‌شود. برای معرفی این مدل روی فرمول پری‌بیوتیک آن تأکید کنید","این مدل نرمال بانوانه و فرمول پری‌بیوتیک داره"];
+  }
+  if(category==="گوشپاککن"){
+    if(name.includes("آرایشی")) return ["دو نوک متفاوت برای اصلاح آرایش","با سر ظریف می‌شود لبه رژ لب یا اطراف چشم را دقیق‌تر اصلاح کرد. سر پهن برای پاک کردن بخش‌های بزرگ‌تر، مثل اضافه کانسیلر زیر چشم، کاربرد دارد","با سر باریکش می‌تونید آرایش رو دقیق اصلاح کنید و سر پهنش برای قسمت‌های بزرگ‌تره"];
+    if(name.includes("کودک")||name.includes("نوزاد")) return ["نوک پهن برای تمیز کردن بیرون گوش","نوک پهن‌تر برای تمیز کردن قسمت بیرونی گوش طراحی شده و برای داخل مجرای گوش کاربرد ندارد","نوکش پهن‌تره و برای تمیز کردن قسمت بیرونی گوش طراحی شده"];
+    if(name.includes("لیوانی")||isCup100(base)) return ["درِ کشویی قفل‌دار و میله انعطاف‌پذیر","درِ کشویی قفل‌دار کمک می‌کند بسته در کیف باز نشود. پنبه کم‌پرز روی دو سر شیاردار میله پرس شده تا محکم بماند و میله انعطاف‌پذیر است","درِ کشویی بسته قفل می‌شه و پنبه روی دو سر میله محکم پرس شده"];
+    if(name.includes("بزرگسال")) return ["میله انعطاف‌پذیر و پنبه کم‌پرز","پنبه کم‌پرز روی دو سر شیاردار میله پرس شده تا محکم‌تر بماند. پنبه کم‌پرز است، میله انعطاف دارد و جعبه مکعبی برای مقاومت بیشتر طراحی شده است","میله‌اش انعطاف داره و پنبه روی دو سرش پرس شده"];
+  }
+  return [];
+}
+
+const wordKey=(brand,group,sku)=>JSON.stringify([brand,group,sku].map(normalize));
+const wordAdvantages=new Map([["پنبه‌ریز", "ضخیم لطیف XL", "PRD-XXL-02", ["مزیت کیفی: رویه لطیف به نرمی پنبه با تأییدیه Dermatest آلمان، شیارهای هدایت‌کننده مایع و پودر جاذب SAP برای کمک به کنترل بو. ظرفیت جذب بالاتر نسبت به مای‌لیدی و مولپد در آزمون‌های ثبت‌شده.", "مزیت برای مصرف‌کننده: قیمت بسته ۱۰ عددی پنبه‌ریز ۱,۶۲۰,۰۰۰ ریال است؛ در مقایسه با مای‌لیدی (۱,۹۸۵,۰۰۰ ریال)، ۳۶۵,۰۰۰ ریال ارزان‌تر و نسبت به مولپد (۱,۵۱۰,۰۰۰ ریال)، ۱۱۰,۰۰۰ ریال گران‌تر است. قیمت هر عدد پنبه‌ریز حدود ۱۸٫۴٪ کمتر از مای‌لیدی است. هر سه محصول در رده ۶ قطره قرار دارند.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل پنبه‌ریز ۲۳٪ است؛ در مقایسه با مای‌لیدی (۱۳٪)، مولپد (۱۲٪) و گلریز (۱۲٪)، شرایط تخفیفی بهتری دارد. قیمت تمام‌شده فروشگاه برای پنبه‌ریز ۱,۰۸۴,۶۹۶ ریال است؛ حدود ۲۷٫۶٪ کمتر از مای‌لیدی، ۶٫۳٪ کمتر از مولپد و ۵٫۲٪ کمتر از گلریز.", "نکته فروش: این مدل برای مشتریانی مناسب است که لطافت رویه را در اولویت دارند؛ روی ظرفیت جذب بالاتر و قیمت رقابتی نسبت به مای‌لیدی تأکید کنید. سرعت نفوذ مایع آن با رقبا برابر است (۱ ثانیه) و طول انتشار مایع آن از مای‌لیدی کمتر است. همچنین، المان ماه نیمه و نشان شب روی بسته‌بندی، بیانگر سایز بزرگ‌تر و سطح محافظت بالاتر محصول است."]], ["پنبه‌ریز", "ضخیم لطیف L", "PRD-L-02", ["مزیت کیفی: رویه‌ای به نرمی پنبه با تأییدیه Dermatest آلمان، شیارهای عمیق‌تر برای هدایت بهتر مایع و پودر جاذب SAP برای کمک به کنترل بو. در آزمون ثبت‌شده، ظرفیت جذب بالاتر و برگشت مایع کمتری نسبت به مای‌لیدی کلاسیک داشته است.", "مزیت برای مصرف‌کننده: قیمت بسته ۱۰ عددی پنبه‌ریز ۱,۲۹۰,۰۰۰ ریال است؛ در مقایسه با مای‌لیدی کلاسیک (۱,۵۴۵,۰۰۰ ریال)، ۲۵۵,۰۰۰ ریال ارزان‌تر و نسبت به مولپد ضخیم پنبه‌ای L (۱,۳۲۰,۰۰۰ ریال)، ۳۰,۰۰۰ ریال ارزان‌تر است. همچنین قیمت هر عدد پنبه‌ریز حدود ۲٫۳٪ کمتر از مولپد ضخیم L است. در مقایسه با مولپد سری ویژه، پنبه‌ریز ۲ عدد بیشتر در بسته دارد و قیمت هر عدد آن حدود ۳۷٫۴٪ کمتر است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل پنبه‌ریز ۲۳٪ است؛ در مقایسه با مای‌لیدی (۱۶٪)، مولپد ضخیم L (۱۲٪)، مولپد سری ویژه (۱۲٪)، گلریز (۱۲٪) و گودمود (۲۲٪)، شرایط تخفیفی بهتری دارد. قیمت تمام‌شده فروشگاه برای پنبه‌ریز ۸۶۳,۷۳۹ ریال است؛ در مقایسه با مای‌لیدی ۲۳٫۵٪، مولپد ضخیم L حدود ۱۴٫۷٪، مولپد سری ویژه ۳۱٫۸٪، گلریز ۲۰٫۲٪ و گودمود ۳۰٫۱٪ کمتر است.", "نکته فروش: مناسب مصرف‌کنندگانی که لطافت رویه را در اولویت دارند. این مدل انتقال مایع متوسطی دارد؛ برای مشتریانی که انتقال سریع‌تر مایع و احساس خشکی بیشتر می‌خواهند، مدل نرم با حس خشکی را پیشنهاد دهید."]], ["پنبه‌ریز", "نازک لطیف L", "PRD-L-02", ["مزیت کیفی: رویه‌ای به نرمی پنبه با تأییدیه Dermatest آلمان، شیارهای هدایت‌کننده مایع و پودر جاذب SAP برای کمک به کنترل بو. در آزمون‌های ثبت‌شده، ظرفیت جذب بالاتر و برگشت مایع کمتری نسبت به مولپد ماکسی سافت داشته است.", "مزیت برای مصرف‌کننده: قیمت بسته ۱۰ عددی پنبه‌ریز ۱,۵۴۰,۰۰۰ ریال است؛ در مقایسه با مای‌لیدی مکسی (۱,۷۹۵,۰۰۰ ریال)، ۲۵۵,۰۰۰ ریال ارزان‌تر است. قیمت هر عدد پنبه‌ریز ۱۵۴,۰۰۰ ریال است؛ حدود ۱۶٫۸٪ کمتر از مولپد پنبه‌ای سری ویژه، ۳۱٫۴٪ کمتر از مای‌لیدی مکسی و ۱۳٫۲٪ کمتر از گودمود. البته قیمت هر عدد آن حدود ۴٫۱٪ بیشتر از مولپد ماکسی سافت است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل پنبه‌ریز ۲۳٪ است؛ در مقایسه با مولپد (۱۲٪) و مای‌لیدی (۲۲٪)، شرایط تخفیفی بهتری دارد؛ البته از گودمود با تخفیف ۳۱٪ پایین‌تر است. قیمت تمام‌شده فروشگاه برای پنبه‌ریز ۱,۰۳۱,۱۳۰ ریال است؛ حدود ۹٫۲٪ کمتر از مولپد ماکسی سافت، ۲۷٫۳٪ کمتر از مولپد سری ویژه، ۳۲٫۶٪ کمتر از مای‌لیدی و ۲٫۸٪ کمتر از گودمود.", "نکته فروش: مناسب مصرف‌کنندگانی که لطافت رویه را در اولویت دارند. سرعت انتقال مایع در این مدل متوسط است؛ برای مشتریانی که انتقال سریع‌تر مایع می‌خواهند، مدل نرم با حس خشکی را پیشنهاد دهید."]], ["پنبه‌ریز", "همیشه خشک XL", "PRD-XL-02", ["مزیت کیفی: دارای رویه مشبک برای عبور سریع‌تر مایع از سطح نوار، شیارهای هدایت‌کننده مایع و پودر جاذب SAP برای کمک به کنترل بو. ظرفیت جذب بالاتر نسبت به مولپد ضخیم خشک و راحت خیلی در آزمون ثبت‌شده.", "مزیت برای مصرف‌کننده: قیمت بسته ۱۰ عددی پنبه‌ریز ۱,۶۷۵,۰۰۰ ریال است؛ در مقایسه با مولپد (۱,۷۳۰,۰۰۰ ریال)، ۵۵,۰۰۰ ریال ارزان‌تر است. قیمت هر عدد پنبه‌ریز ۱۶۷,۵۰۰ ریال است که حدود ۳٫۲٪ کمتر از مولپد است. همچنین ضریب ظرفیت جذب پنبه‌ریز ۱۳٫۱۶ و بالاتر از مولپد با عدد ۱۱٫۳۳ است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل پنبه‌ریز ۲۳٪ است؛ در مقایسه با مولپد (۱۲٪) و تافته (۰٪)، شرایط تخفیفی بهتری دارد. قیمت تمام‌شده فروشگاه برای پنبه‌ریز ۱,۱۲۱,۵۲۲ ریال است؛ حدود ۱۵٫۵٪ کمتر از مولپد و ۹٫۹٪ کمتر از تافته.", "نکته فروش: مناسب مصرف‌کنندگانی که خونریزی ناگهانی و پرحجم دارند و رویه مشبک را ترجیح می‌دهند. اگر بافت مشبک باعث ناراحتی پوست می‌شود، مدل نرم با حس خشکی را پیشنهاد دهید."]], ["پنبه‌ریز", "ضخیم روزانه L", "PRD-L-02", ["مزیت کیفی: دارای رویه مشبک برای عبور سریع‌تر مایع، شیارهای هدایت‌کننده مایع و پودر جاذب SAP برای کمک به کنترل بو. در آزمون ثبت‌شده، ظرفیت جذب بالاتر و برگشت مایع کمتری نسبت به مولپد ضخیم خشک و راحت داشته است.", "مزیت برای مصرف‌کننده: قیمت بسته ۱۰ عددی پنبه‌ریز ۱,۴۹۰,۰۰۰ ریال است؛ ۳۰,۰۰۰ ریال ارزان‌تر از مولپد ضخیم خشک و راحت (۱,۵۲۰,۰۰۰ ریال). قیمت هر عدد پنبه‌ریز حدود ۲٪ کمتر از مولپد است. همچنین ضریب ظرفیت جذب پنبه‌ریز ۱۲٫۷۷ و بالاتر از مولپد با عدد ۱۲٫۳۲ است. طول انتشار مایع نیز در پنبه‌ریز ۱۸ سانتی‌متر و در مولپد ۱۳٫۲ سانتی‌متر ثبت شده است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل پنبه‌ریز ۲۳٪ است؛ در مقایسه با مولپد (۱۲٪)، مای‌لیدی (۱۴٪)، تافته (۰٪)، گودمود (۱۹٪) و گلریز (۱۲٪)، شرایط تخفیفی بهتری دارد. قیمت تمام‌شده فروشگاه برای پنبه‌ریز ۹۹۷,۶۵۲ ریال است؛ حدود ۱۴٫۴٪ کمتر از مولپد، ۲۷٫۷٪ کمتر از مای‌لیدی، ۱۶٫۴٪ کمتر از تافته، ۳۴٫۱٪ کمتر از گودمود و ۷٫۹٪ کمتر از گلریز.", "نکته فروش: مناسب مصرف‌کنندگانی که خونریزی ناگهانی و پرحجم دارند و رویه مشبک را ترجیح می‌دهند. اگر بافت مشبک باعث ناراحتی پوست می‌شود، مدل نرم با حس خشکی را پیشنهاد دهید."]], ["پنبه‌ریز", "روزانه نازکl", "PRD-l-02", ["مزیت کیفی: دارای شیارهای هدایت‌کننده مایع برای کمک به کاهش احتمال سرریز و پودر جاذب SAP برای کمک به کنترل بو. در آزمون ثبت‌شده، ظرفیت جذب بالاتر و برگشت مایع کمتری نسبت به مولپد مکسی داشته است.", "مزیت برای مصرف‌کننده: قیمت هر عدد پنبه‌ریز ۱۵۹,۰۰۰ ریال است؛ حدود ۵٫۴٪ کمتر از مولپد مکسی (۱۶۸,۰۰۰ ریال). همچنین نسبت به تافته خیلی نازک، ۳ عدد بیشتر در بسته دارد و قیمت هر عدد آن حدود ۱۱٪ کمتر است.", "مزیت برای فروشگاه‌دار: تخفیف ۲۳٪ و هزینه خرید کمتر نسبت به رقبا: حدود ۱۷٫۴٪ کمتر از مولپد مکسی و ۳۰٪ کمتر از تافته خیلی نازک مشبک ویژه روز. همچنین درصد تخفیف پنبه‌ریز از مای‌لیدی (۲۲٪) نیز بیشتر است.", "نکته فروش: گزینه‌ای اقتصادی با بسته‌بندی مقرون‌به‌صرفه و ویژگی کنترل بو؛ مناسب بانوانی با پوست معمولی و غیرحساس که خونریزی آن‌ها شروع ناگهانی یا شدت بالایی دارد. لایه رویی مشبک این محصول، انتقال سریع مایع را امکان‌پذیر می‌کند. برای بانوانی که پوست حساس دارند و بافت مشبک ممکن است برایشان احساس ناخوشایندی ایجاد کند، بهتر است مدل‌های دارای رویه به نرمی پنبه پیشنهاد شوند."]], ["پنبه‌ریز", "ضخیم نرم و با حس خشکی XL", "PRD-XL-02", ["مزیت کیفی: ترکیب رویه نرم با انتقال سریع مایع، همراه با پشت پهن برای پوشش بیشتر. دارای تأییدیه Dermatest آلمان و انجمن متخصصین زنان و زایمان ایران، شیارهای هدایت‌کننده مایع و پودر جاذب SAP برای کمک به کنترل بو. ظرفیت جذب بالاتر نسبت به تافته ویژه شب کتانی در آزمون ثبت‌شده.", "مزیت برای مصرف‌کننده: قیمت بسته ۱۰ عددی پنبه‌ریز ۱,۷۲۰,۰۰۰ ریال است؛ ۲۲۰,۰۰۰ ریال (حدود ۱۴٫۷٪) بیشتر از تافته ویژه شب کتانی. در مقابل، ضریب ظرفیت جذب پنبه‌ریز ۱۴٫۶۱ و حدود ۲۰٫۸٪ بالاتر از تافته با عدد ۱۲٫۰۹ است. همچنین سرعت نفوذ مایع در پنبه‌ریز ۱ ثانیه و در تافته ۲٫۲۹ ثانیه ثبت شده است.", "مزیت برای فروشگاه‌دار: تخفیف کل پنبه‌ریز ۲۳٪ در مقایسه با تخفیف صفر درصد تافته است. میانگین قیمت تمام‌شده نهایی برای فروشگاه در پنبه‌ریز ۱,۱۵۱,۶۵۲ ریال است؛ حدود ۹٫۹٪ کمتر از تافته ویژه شب کتانی با قیمت ۱,۲۷۸,۲۱۴ ریال.", "نکته فروش: انتخابی مناسب برای مصرف‌کنندگانی که هم‌زمان به لطافت رویه و انتقال سریع مایع اهمیت می‌دهند؛ پشت پهن محصول نیز پوشش بیشتری فراهم می‌کند."]], ["پنبه‌ریز", "نازک شبانه L", "PRD-L-02", ["مزیت کیفی: دارای شیارهای هدایت‌کننده مایع برای کمک به هدایت بهتر مایع و کاهش احتمال سرریز، به‌همراه پودر جاذب SAP برای کمک به کنترل بو. در آزمون ثبت‌شده، ظرفیت جذب بالاتر و برگشت مایع کمتری نسبت به تافته خیلی نازک کتانی ویژه روز داشته است.", "مزیت برای مصرف‌کننده: بسته ۱۰ عددی، با حداقل ۳ عدد بیشتر نسبت به بسته‌های مشابه جدول. در مقایسه با تافته خیلی نازک کتانی ویژه روز، ۳ عدد بیشتر در بسته دارد و قیمت هر عدد آن ۱۶٫۵٪ کمتر است؛ همچنین در آزمون ثبت‌شده، جذب بالاتر و برگشت مایع کمتری داشته است. ضریب ظرفیت جذب پنبه‌ریز ۱۵٫۸۷ و حدود ۲۸٫۹٪ بالاتر از تافته با عدد ۱۲٫۳۱ است.", "مزیت برای فروشگاه‌دار: تخفیف ۲۳٪ در برابر ۰٪ و هزینه خرید ۳۴٫۴٪ کمتر نسبت به تافته خیلی نازک کتانی ویژه روز؛ بر اساس قیمت‌های هم‌مبنای جدول.", "نکته فروش: گزینه‌ای اقتصادی برای بانوانی که به دنبال نوار بهداشتی نازک شبانه با تعداد بیشتر در بسته و قیمت مناسب‌تر هستند. رویه نرم و با حس خشکی این محصول، آن را برای بانوان دارای پوست حساس نیز مناسب می‌کند. همچنین برای بانوانی که خونریزی آن‌ها شروع ناگهانی یا شدت بالایی دارد، قابل پیشنهاد است. در معرفی محصول، روی شیارهای هدایت‌کننده مایع، ویژگی SAP برای کمک به کنترل بو و نتایج آزمون جذب تأکید شود."]], ["پنبه‌ریز", "پرومکس ضخیم لطیف XXL", "PRD-XXL-02", ["مزیت کیفی: رویه به نرمی پنبه با تأییدیه درماتست آلمان، پشت پهن برای پوشش بیشتر و شیارهای هدایت‌کننده مایع از ویژگی‌های این مدل است. استفاده از پودر جاذب SAP نیز به خاصیت ضدبوی محصول کمک می‌کند.", "مزیت برای مصرف‌کننده: بسته ۹ عددی، ۲ عدد بیشتر از مای‌لیدی سوپر پد کتان XXL دارد. قیمت بسته پنبه‌ریز ۱,۵۷۰,۰۰۰ ریال است؛ ۷۱۵,۰۰۰ ریال (۷۱,۵۰۰ تومان) ارزان‌تر از مای‌لیدی. همچنین قیمت هر عدد پنبه‌ریز حدود ۴۶٫۶٪ کمتر از مای‌لیدی است.", "مزیت برای فروشگاه‌دار: تخفیف ۲۳٪ در برابر ۱۹٪ مای‌لیدی و هزینه خرید ۴۷٫۵٪ کمتر نسبت به این رقیب، بر اساس قیمت‌های تمام‌شده نهایی جدول.", "نکته فروش: این مدل برای مصرف‌کنندگانی مناسب است که نرمی رویه، پوشش بیشتر و محافظت اعلام‌شده ۱۲ ساعته در روزهای خونریزی پرحجم را در اولویت دارند؛ توجه کنید که انتقال مایع در رویه لطیف متوسط است و برای افرادی که انتقال سریع‌تر مایع و حس خشکی را ترجیح می‌دهند، مدل نرم با حس خشکی انتخاب مناسب‌تری است."]], ["پنبه‌ریز", "پرومکس نازک لطیفXXL", "PRD-XXL-02", ["مزیت کیفی: رویه به نرمی پنبه با تأییدیه درماتست آلمان، پشت پهن برای پوشش بیشتر و شیارهای هدایت‌کننده مایع از ویژگی‌های این مدل است. استفاده از پودر جاذب SAP نیز به خاصیت ضدبوی محصول کمک می‌کند.", "مزیت برای مصرف‌کننده: رویه لطیف و نرم برای مصرف‌کنندگانی که نرمی را در اولویت قرار می‌دهند. بسته‌بندی تکی با کاور، حمل و نگهداری نوارها را در کیف آسان می‌کند.", "مزیت برای فروشگاه‌دار: محصول مشابه از برند دیگر در بازار وجود ندارد ", "نکته فروش: این مدل برای مصرف‌کنندگانی مناسب است که نرمی رویه و پوشش بیشتر را ترجیح می‌دهند؛ اما چون انتقال مایع در رویه لطیف متوسط است، برای افرادی که انتقال سریع‌تر مایع و حس خشکی می‌خواهند، مدل نرم با حس خشکی را پیشنهاد دهید. علامت ماه کامل نیز نشان‌دهنده ۱۲ ساعت محافظت اعلام‌شده برای پرومکس XXL است."]], ["پنبه‌ریز", "پرومکس ضخیم نرم و با حس خشکیXXL", "PRD-XXL-02", ["مزیت کیفی: ترکیب رویه نرم با انتقال سریع مایع، همراه با تأییدیه درماتست آلمان و انجمن متخصصین زنان و زایمان ایران، از مزیت‌های اصلی این مدل است. پشت پهن، شیارهای هدایت‌کننده مایع و خاصیت ضدبو ناشی از پودر جاذب SAP نیز از ویژگی‌های محصول هستند.", "مزیت برای مصرف‌کننده: بسته ۹ عددی در مقایسه با بسته‌های ۷ عددی رقبا، ۲ عدد بیشتر دارد. قیمت بسته پنبه‌ریز ۱,۵۷۰,۰۰۰ ریال است؛ در مقایسه با مای‌لیدی سوپر پد همیشه خشک XXL، ۷۱,۵۰۰ تومان و در مقایسه با تافته یلدا کتانی ویژه شب XXL، ۱۱,۰۰۰ تومان ارزان‌تر است. همچنین قیمت هر عدد پنبه‌ریز در مقایسه با مای‌لیدی حدود ۴۶٫۶٪ و در مقایسه با تافته حدود ۲۷٫۳٪ پایین‌تر است.", "مزیت برای فروشگاه‌دار: تخفیف ۲۳٪ در برابر ۱۹٪ مای‌لیدی و ۰٪ تافته؛ همچنین هزینه خرید در مقایسه با مای‌لیدی حدود ۴۷٫۵٪ و تافته حدود ۴۲٫۹٪ کمتر است (بر اساس قیمت‌های تمام‌شده نهایی جدول).", "نکته فروش: این مدل برای مصرف‌کنندگانی مناسب است که هم‌زمان نرمی رویه و انتقال سریع مایع را می‌خواهند؛ هنگام معرفی، روی ترکیب این دو ویژگی و تأییدیه‌های محصول تأکید کنید. علامت ماه کامل نیز نشان‌دهنده ۱۲ ساعت محافظت اعلام‌شده برای پرومکس XXL است."]], ["پنبه‌ریز", "پرومکس نازک نرم و با حس خشکی XX", "PRD-XX-02", ["مزیت کیفی: ترکیب رویه نرم با انتقال سریع مایع، همراه با تأییدیه درماتست آلمان و انجمن متخصصین زنان و زایمان ایران، از مزیت‌های اصلی این مدل است. پشت پهن برای پوشش بیشتر، شیارهای هدایت‌کننده مایع و خاصیت ضدبو ناشی از پودر جاذب SAP از دیگر ویژگی‌های محصول هستند.", "مزیت برای مصرف‌کننده: اطلاعات قیمت، تعداد موجود در بسته و نتایج آزمون مقایسه‌ای ارائه نشده است؛ بنابراین مزیت اقتصادی قابل استنادی در مقایسه با رقبا قابل بیان نیست.", "مزیت برای فروشگاه‌دار: محصول مشابه از برند دیگر در بازار وجود ندارد", "نکته فروش: این مدل برای مصرف‌کنندگانی مناسب است که هم‌زمان نرمی رویه و انتقال سریع مایع را می‌خواهند؛ هنگام معرفی، روی ترکیب این دو ویژگی و تأییدیه‌های محصول تأکید کنید"]], ["پنبه‌ریز", "پد روزانه کیسه ای متوسط", "PRD--02", ["مزیت کیفی: طول 17 سانتی‌متری محصول، در مقایسه با طول ۱۵ سانتی‌متری محصولات رقبا، پوشش بیشتری ایجاد می‌کند. همچنین دارای رویه نرم و پنبه‌ای است که برای انواع پوست مناسب است.", "مزیت برای مصرف‌کننده: قیمت هر عدد پنبه‌ریز ۵۷,۵۰۰ ریال (۵,۷۵۰ تومان) است؛ در مقایسه با مولپد (۵۹,۲۵۰ ریال)، حدود ۳٪ ارزان‌تر است. همچنین بسته ۲۰ عددی پنبه‌ریز با همان تعداد محصول مولپد، قیمت بسته کمتری دارد و طول ۱۸ سانتی‌متری آن پوشش بیشتری نسبت به محصولات مقایسه‌شده فراهم می‌کند.", "مزیت برای فروشگاه‌دار: برخورداری از ۲۳٪ میانگین تخفیف کل، در مقایسه با ۱۲٪ مولپد و صفر درصد تافته، شرایط تخفیفی بهتری برای فروشگاه‌دار فراهم می‌کند. همچنین قیمت تمام‌شده هر عدد پنبه‌ریز ۵۰,۰۰۰ ریال است که حدود ۳٪ کمتر از مولپد (۵۱,۵۲۲ ریال) است.", "نکته فروش: برای مصرف‌کنندگانی که به دنبال پد روزانه با پوشش طولی بیشتر و رویه به نرمی پنبه هستند، گزینه مناسبی است؛ هنگام معرفی، روی طول 17سانتی‌متری و پوشش بیشتر آن تأکید کنید."]], ["پنبه‌ریز", "پد روزانه کیسه ای بزرگ", "PRD--02", ["مزیت کیفی: دارای طول ۱۹ سانتی‌متر و عرض ۶٫۳ سانتی‌متر است که سطح پوشش بیشتری برای استفاده روزانه فراهم می‌کند. همچنین دارای رویه‌ای به نرمی پنبه است.", "مزیت برای مصرف‌کننده: قیمت بسته ۲۰ عددی ۱,۱۹۰,۰۰۰ ریال و قیمت هر عدد ۵۹,۵۰۰ ریال است. در حال حاضر، محصول مشابهی از رقبا برای مقایسه مستقیم در جدول موجود نیست. طول ۱۹٫۳ سانتی‌متری محصول، از مزیت‌های قابل‌توجه آن در ایجاد پوشش بیشتر است.", "مزیت برای فروشگاه‌دار: برخورداری از ۲۳٪ میانگین تخفیف کل، شرایط خرید اقتصادی‌تری برای فروشگاه‌دار فراهم می‌کند. میانگین قیمت تمام‌شده نهایی برای فروشگاه نیز ۱,۰۳۴,۷۸۳ ریال است.", "نکته فروش: برای مصرف‌کنندگانی که در پد روزانه به دنبال سایز بزرگ‌تر، پوشش طولی بیشتر و رویه‌ای به نرمی پنبه هستند، این محصول را با تأکید بر طول ۱۹ سانتی‌متری و عرض ۶٫۳ سانتی‌متری معرفی کنید."]], ["پنبه‌ریز", "پد جعبه ای متوسط", "PRD--02", ["مزیت کیفی: طول ۱۷ سانتی‌متری محصول، در مقایسه با طول ۱۵ سانتی‌متری محصولات رقبا، پوشش بیشتری ایجاد می‌کند. همچنین دارای رویه نرم و پنبه‌ای است که برای انواع پوست مناسب است.", "مزیت برای مصرف‌کننده: قیمت بسته ۲۰ عددی ۱,۱۵۰,۰۰۰ ریال (۱۱۵,۰۰۰ تومان) و قیمت هر عدد ۵۷,۵۰۰ ریال (۵,۷۵۰ تومان) است. بسته‌بندی جعبه‌ای محصول در مقایسه با بسته‌بندی کیسه‌ای و پلاستیکی رقبا، تفاوت قابل‌توجهی در انتخاب محصول ایجاد می‌کند.", "مزیت برای فروشگاه‌دار: برخورداری از ۲۳٪ میانگین تخفیف کل، شرایط خرید اقتصادی‌تری برای فروشگاه‌دار فراهم می‌کند. میانگین قیمت تمام‌شده نهایی برای فروشگاه ۱,۰۰۰,۰۰۰ ریال است.", "نکته فروش: مناسب مصرف‌کنندگانی است که به پوشش بیشتر و رویه نرم و پنبه‌ای اهمیت می‌دهند؛ هنگام معرفی، روی طول ۱۷ سانتی‌متری محصول و بسته‌بندی جعبه‌ای آن تأکید کنید."]], ["پنبه‌ریز", "پد جعبه ای بزرگ", "PRD--02", ["مزیت کیفی: این محصول از نظر ویژگی‌های فنی و عملکردی مشابه پد روزانه کیسه‌ای بزرگ پنبه‌ریز است و تفاوت اصلی آن در نوع بسته‌بندی است؛ دارای طول ۱۹٫۴ سانتی‌متر و عرض ۶٫۴ سانتی‌متر است که سطح پوشش بیشتری برای استفاده روزانه فراهم می‌کند. همچنین دارای رویه‌ای به نرمی پنبه است.", "مزیت برای مصرف‌کننده: قیمت بسته ۲۰ عددی ۱,۱۹۰,۰۰۰ ریال (۱۱۹,۰۰۰ تومان) و قیمت هر عدد ۵۹,۵۰۰ ریال (۵,۹۵۰ تومان) است. مزیت اصلی این محصول، امکان انتخاب بسته‌بندی جعبه‌ای به‌جای بسته‌بندی پلاستیکی است. ویژگی‌های عملکردی آن نیز مشابه مدل کیسه‌ای بزرگ پنبه‌ریز است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۲۳٪ است و قیمت خرید تبدیلی محصول ۹۲۳,۹۱۳ ریال و میانگین قیمت تمام‌شده نهایی برای فروشگاه ۱,۰۳۴,۷۸۳ ریال ثبت شده است.", "نکته فروش: مناسب مصرف‌کنندگانی است که به پوشش بیشتر و رویه نرم و پنبه‌ای اهمیت می‌دهند و پد روزانه بزرگ پنبه‌ریز را با بسته‌بندی جعبه‌ای ترجیح می‌دهند؛ هنگام معرفی، بر تفاوت نوع بسته‌بندی با مدل کیسه‌ای تأکید کنید، زیرا ویژگی‌های عملکردی این دو محصول مشابه است."]], ["پنبه‌ریز", "ژل بهداشتی حساس", "PRD--03", ["مزیت کیفی: فاقد الکل، پارابن، صابون و SLS است و از سورفکتانت ملایم منیزیم لورت سولفات، ترکیبات گیاهی و مواد آبرسان و محافظ پوست بهره می‌برد. همچنین دارای ویژگی‌های هایپوآلرژنیک و پری‌بیوتیک است که با هدف کاهش احتمال حساسیت و حمایت از تعادل میکروبی پوست طراحی شده است.", "مزیت برای مصرف‌کننده: حجم ۲۰۰ میلی‌لیتری محصول با قیمت ۲,۷۱۷,۰۰۰ ریال عرضه می‌شود؛ درحالی‌که محصولات هیدرودرم و اس‌وی‌آی با حجم ۱۵۰ میلی‌لیتر، قیمت ۴,۹۹۰,۰۰۰ ریال دارند. بنابراین پنبه‌ریز با وجود ۳۳٫۳٪ حجم بیشتر، حدود ۴۵٫۶٪ قیمت بسته پایین‌تری دارد. همچنین قیمت هر میلی‌لیتر ژل پنبه‌ریز حدود ۵۹٫۲٪ کمتر از محصولات مقایسه‌شده است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۲۷٪ است؛ در مقایسه با تخفیف ۲۵٪ محصولات هیدرودرم و اس‌وی‌آی و صفر درصد محصول هایپوآلرژنیک اس‌وی‌آی، شرایط تخفیفی بهتری دارد. قیمت تمام‌شده نهایی برای فروشگاه‌دار ۱,۷۲۴,۷۰۴ ریال است که حدود ۴۸٫۷٪ کمتر از قیمت تمام‌شده محصول هایپوآلرژنیک اس‌وی‌آی (۳,۳۶۲,۶۴۱ ریال) است.", "نکته فروش: مناسب بانوانی است که به دلیل حساسیت پوستی یا تمایل به استفاده از شوینده‌های ملایم، به دنبال محصولی با ترکیبات آبرسان، محافظ پوست و پری‌بیوتیک هستند؛ هنگام معرفی بر فرمولاسیون ملایم، ویژگی هایپوآلرژنیک و حجم ۲۰۰ میلی‌لیتری با قیمت رقابتی تأکید کنید. طبق توضیحات محصول، برای بانوان یائسه توصیه نمی‌شود."]], ["پنبه‌ریز", "ژل بهداشتی نرمال", "PRD--03", ["مزیت کیفی: فاقد الکل، پارابن و صابون است و در فرمولاسیون آن از آمونیوم لورت سولفات، ترکیبات گیاهی و مواد آبرسان استفاده شده است. این ترکیبات با هدف پاک‌کنندگی و حفظ رطوبت پوست طراحی شده‌اند.", "مزیت برای مصرف‌کننده: حجم ۲۰۰ میلی‌لیتری محصول با قیمت ۲,۵۳۵,۰۰۰ ریال عرضه می‌شود. در مقایسه با ژنوبایوتیک ۱۵۰ میلی‌لیتری با قیمت ۶,۵۰۰,۰۰۰ ریال، قیمت بسته پنبه‌ریز حدود ۶۱٪ کمتر است و ۵۰ میلی‌لیتر حجم بیشتری دارد. همچنین در مقایسه با لافارر ۱۵۰ میلی‌لیتری با قیمت ۸,۱۸۵,۰۰۰ ریال، قیمت بسته پنبه‌ریز حدود ۶۹٪ کمتر است. قیمت هر میلی‌لیتر پنبه‌ریز نیز به‌مراتب پایین‌تر از این محصولات است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۲۷٪ است؛ در مقایسه با ژنوبایوتیک (۱۴٪)، هیدرودرم (۲۵٪) و وچه (۱۱٪)، شرایط تخفیفی بهتری دارد. قیمت تمام‌شده نهایی برای فروشگاه‌دار ۱,۶۰۹,۱۷۴ ریال است که حدود ۶۶٫۸٪ کمتر از ژنوبایوتیک (۴,۸۴۴,۷۲۰ ریال) و ۶۵٫۱٪ کمتر از وچه (۴,۶۱۴,۴۹۳ ریال) است.", "نکته فروش: مناسب بانوانی با پوست معمولی و بدون سابقه حساسیت یا عفونت‌های مکرر است که به دنبال شوینده‌ای با ترکیبات گیاهی و آبرسان هستند؛ هنگام معرفی بر حجم ۲۰۰ میلی‌لیتری، قیمت رقابتی و فرمولاسیون متناسب با پوست معمولی تأکید کنید. طبق توضیحات محصول، برای بانوان یائسه توصیه نمی‌شود."]], ["پنبه‌ریز", "دستمال مرطوب آرایش نرمال", "PRD--03", ["مزیت کیفی: ، ۹۹٫۵٪ آرایش را پاک می‌کند و علاوه بر پاک‌کنندگی، به آبرسانی و مراقبت از پوست کمک می‌کند و  به دلیل استفاده از عصاربابونه و روغن درخت چای از التهاب و ایجاد جوش بر روی پوست صورت جلوگیری میکند.", "مزیت برای مصرف‌کننده: بسته ۲۵ عددی محصول، ۵ عدد بیشتر از بسته‌های ۲۰ عددی رقبا دارد. قیمت هر عدد پنبه‌ریز ۷۸,۰۰۰ ریال است؛ در مقایسه با دافی با قیمت تبدیلی هر عدد ۱۰۵,۰۰۰ ریال، حدود ۲۵٫۷٪ و در مقایسه با لوسین با قیمت هر عدد ۸۵,۶۲۵ ریال، حدود ۸٫۹٪ کمتر است. همچنین قیمت هر عدد پنبه‌ریز در مقایسه با بیول حدود ۴۱٫۸٪ پایین‌تر است. در مقابل، قیمت هر عدد پنبه‌ریز حدود ۷٫۶٪ بیشتر از گودمود است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۲۷٪ است؛ در مقایسه با دافی (۱۷٪)، بانیو (۰٪) و بیول (۱۹٪)، تخفیف بیشتری ارائه می‌دهد؛ اما تخفیف آن از گودمود (۳۵٪) کمتر است. قیمت تمام‌شده نهایی برای فروشگاه‌دار ۱,۲۳۷,۸۲۶ ریال است که حدود ۱۸٫۷٪ کمتر از دافی و ۲۷٫۶٪ کمتر از بیول است. در مقابل، این مبلغ حدود ۵۰٫۳٪ بیشتر از گودمود و ۲۰٫۶٪ بیشتر از بانیو است.", "نکته فروش: مناسب مصرف‌کنندگانی است که به دنبال پاک‌کننده آرایش با قدرت پاک‌کنندگی بالا و ویژگی آبرسانی هستند؛ هنگام معرفی بر پاک‌کنندگی ۹۹٫۵٪، ترکیبات گیاهی و تعداد بیشتر دستمال در بسته تأکید کنید."]], ["پنبه‌ریز", "دستمال مرطوب دست و صورت", "PRD--03", ["مزیت کیفی: علاوه بر پاک‌کنندگی دست و صورت، حاوی ترکیبات آبرسان، نرم‌کننده و محافظ پوست است که به حفظ رطوبت و نرمی پوست پس از استفاده کمک می‌کند.", "مزیت برای مصرف‌کننده: در مقایسه با وی‌کر ۱۲ عددی، بسته پنبه‌ریز ۱۵ عددی است؛ یعنی ۳ عدد بیشتر، ۱۵٬۰۰۰ تومان ارزان‌تر و قیمت هر عدد ۳۰٫۹٪ کمتر است. همچنین قیمت هر عدد آن در مقایسه با دستمال مرطوب مای‌لیدی (مدل روز و شب) ۲۵٫۵٪ کمتر است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۲۷٪ است. در مقایسه با تنو، هزینه خرید ۱۸٫۹٪ کمتر و در مقایسه با وی‌کر، هزینه خرید ۴۹٫۵٪ کمتر است. همچنین تخفیف پنبه‌ریز در مقایسه با وی‌کر (۰٪) و پانو (۱۲٫۹٪)، شرایط تجاری بهتری فراهم می‌کند.", "نکته فروش: مناسب مصرف‌کنندگانی است که برای پاک کردن دست و صورت، علاوه بر تمیزی، به نرمی و آبرسانی پوست نیز اهمیت می‌دهند؛ هنگام معرفی بر ترکیبات آبرسان و نرم‌کننده، تعداد بیشتر دستمال نسبت به وی‌کر و قیمت رقابتی تأکید کنید."]], ["پنبه‌ریز", "دستمال مرطوب بانوان حساس", "PRD--03", ["مزیت کیفی: دارای ویژگی‌های هایپوآلرژنیک و پری‌بیوتیک است و به حفظ تعادل میکروبی و کاهش احتمال حساسیت کمک می‌کند. این محصول بدون نیاز به شستشو با آب، مکمل ژل بهداشتی بانوان حساس پنبه‌ریز است و برای استفاده در مواقع عدم دسترسی به آب طراحی شده است.", "مزیت برای مصرف‌کننده: بسته ۲۰ عددی با قیمت ۱,۵۰۰,۰۰۰ ریال عرضه می‌شود. قیمت هر دستمال ۷۵,۰۰۰ ریال است. اطلاعات مقایسه‌ای با رقبا ارائه نشده است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۲۷٪ است و قیمت خرید نهایی فروشگاه‌دار ۹۵۲,۱۷۴ ریال ثبت شده است.", "نکته فروش: مناسب بانوانی است که به بهداشت ناحیه تناسلی اهمیت می‌دهند و در مواقعی مانند سفر یا عدم دسترسی به آب به محصولی بدون نیاز به آبکشی نیاز دارند؛ هنگام معرفی بر ویژگی‌های هایپوآلرژنیک و پری‌بیوتیک، عدم نیاز به شستشو و مکمل بودن آن برای ژل بهداشتی بانوان حساس تأکید کنید."]], ["پنبه‌ریز", "دستمال مرطوب بانوان نرمال", "PRD--03", ["مزیت کیفی: دارای ترکیبات پری‌بیوتیک است که به جلوگیری از رشد باکتری‌های مضر کمک می‌کند. این محصول برای بانوانی با پوست معمولی و بدون حساسیت پوستی طراحی شده است.", "مزیت برای مصرف‌کننده: بسته ۲۰ عددی با قیمت ۱,۴۰۰,۰۰۰ ریال عرضه می‌شود. در مقایسه با دافی ۲۰ عددی، ۸۰,۰۰۰ ریال ارزان‌تر است؛ اما در مقایسه با لوسین، ۱۰۰,۰۰۰ ریال گران‌تر است. بنابراین مزیت قیمتی آن در مقایسه با دافی است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۲۷٪ است؛ در مقایسه با لوسین (۱۴٪) و دافی (۱۷٪)، تخفیف بیشتری دارد. همچنین قیمت تمام‌شده نهایی برای فروشگاه‌دار در مقایسه با لوسین ۸٫۳٪ و در مقایسه با دافی ۱۷٫۱٪ کمتر است.", "نکته فروش: مناسب بانوانی با پوست معمولی و بدون سابقه حساسیت است که به دنبال دستمال مرطوب بهداشتی با ترکیبات پری‌بیوتیک هستند؛ هنگام معرفی بر ویژگی پری‌بیوتیک، قیمت پایین‌تر نسبت به دافی و شرایط خرید اقتصادی برای فروشگاه تأکید کنید."]], ["پنبه‌ریز", "گوش پاک کن 100 لیوان", "PRD-100-03", ["مزیت کیفی: دارای پنبه بدون پرز و ۱۰۰٪ بهداشتی است. پنبه به دلیل پرس شدن در شیارهای دو سر نی پلاستیکی، به‌راحتی جدا نمی‌شود. نی انعطاف‌پذیر و نشکن است و درپوش کشویی و قفل‌دار لیوان از ورود آلودگی به محتویات آن جلوگیری می‌کند.", "مزیت برای مصرف‌کننده: بسته ۱۰۰ عددی با قیمت ۱,۲۷۸,۰۰۰ ریال عرضه می‌شود؛ قیمت هر عدد ۱۲,۷۸۰ ریال است. در مقایسه با یونی (۱۷,۷۱۰ ریال)، اینستاهیل (۱۸,۹۷۰ ریال) و لوینا (۱۴,۹۹۰ ریال)، قیمت هر عدد پنبه‌ریز پایین‌تر است. البته فیروز و عالیناز قیمت هر عدد پایین‌تری دارند.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۱۴٪ است؛ در مقایسه با یونی (۰٪)، اینستاهیل (۱۵٪)، لوینا (۱۱٪)، فیروز (۴٪) و دینا (۶٪)، شرایط تخفیفی رقابتی دارد. قیمت تمام‌شده نهایی برای فروشگاه ۹۵۵,۷۲۲ ریال است؛ بااین‌حال، در مقایسه با برخی رقبا مانند فیروز، گل ارکید، اسکارد و دکتر ایست، هزینه خرید بالاتری دارد.", "نکته فروش: مناسب مصرف‌کنندگانی است که به بهداشت، جلوگیری از ورود آلودگی و استحکام گوش‌پاک‌کن اهمیت می‌دهند؛ هنگام معرفی بر پنبه بدون پرز، جدا نشدن پنبه از نی، نی انعطاف‌پذیر و درپوش کشویی و قفل‌دار تأکید کنید.", "نکته تحلیلی: مزیت اصلی پنبه‌ریز در این SKU، کیفیت ساخت و طراحی بهداشتی بسته‌بندی است، نه ارزان‌ترین قیمت بازار. بنابراین بهتر است تیم فروش به‌جای رقابت صرفاً قیمتی، روی کیفیت پنبه، اتصال مطمئن پنبه به نی و محافظت در برابر آلودگی تمرکز کند."]], ["پنبه‌ریز", "گوش پاک کن 200 لیوان", "PRD-200-03", ["مزیت کیفی: دارای پنبه بدون پرز و ۱۰۰٪ بهداشتی است. پنبه به دلیل پرس شدن در شیارهای دو سر نی پلاستیکی، به‌راحتی جدا نمی‌شود. نی انعطاف‌پذیر و نشکن است و درپوش کشویی و قفل‌دار لیوان از ورود آلودگی به محتویات آن جلوگیری می‌کند.", "مزیت برای مصرف‌کننده: بسته ۲۰۰ عددی با قیمت ۱,۹۴۰,۰۰۰ ریال عرضه می‌شود؛ قیمت هر عدد ۹,۷۰۰ ریال است. در مقایسه با اینستاهیل ۲۰۰ عددی با قیمت ۲,۴۰۰,۰۰۰ ریال، بسته پنبه‌ریز ۴۶۰,۰۰۰ ریال ارزان‌تر است و قیمت هر عدد آن حدود ۱۹٫۲٪ کمتر است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۱۴٪ است؛ در مقایسه با دینا (۳٪)، تخفیف بیشتری دارد. همچنین قیمت تمام‌شده نهایی برای فروشگاه در مقایسه با دینا ۱۶٫۷٪ و در مقایسه با اینستاهیل ۱۰٫۲٪ کمتر است.", "نکته فروش: مناسب مصرف‌کنندگانی است که به کیفیت پنبه، استحکام گوش‌پاک‌کن و بهداشت بسته‌بندی اهمیت می‌دهند؛ هنگام معرفی بر پنبه بدون پرز، جدا نشدن پنبه از نی و درپوش کشویی و قفل‌دار تأکید کنید. همچنین قیمت پایین‌تر نسبت به اینستاهیل، مزیت اقتصادی مناسبی برای مصرف‌کننده است."]], ["پنبه‌ریز", "گوش پاک کن مکعبی 200", "PRD-200-03", ["مزیت کیفی: دارای پنبه بدون پرز و ۱۰۰٪ بهداشتی است. پنبه به دلیل پرس شدن در شیارهای دو سر نی پلاستیکی، به‌راحتی جدا نمی‌شود. نی پلاستیکی انعطاف‌پذیر و نشکن است و بسته‌بندی مکعبی، شکل متفاوتی برای عرضه و نگهداری محصول فراهم می‌کند.", "مزیت برای مصرف‌کننده: بسته ۲۰۰ عددی با قیمت ۱,۹۴۰,۰۰۰ ریال عرضه می‌شود؛ قیمت هر عدد ۹,۷۰۰ ریال است. در مقایسه با اینستاهیل ۲۰۰ عددی با قیمت ۲,۴۰۰,۰۰۰ ریال، پنبه‌ریز ۴۶۰,۰۰۰ ریال ارزان‌تر است و قیمت هر عدد آن حدود ۱۹٫۲٪ کمتر است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۱۴٪ است؛ در مقایسه با دینا (۳٪)، شرایط تخفیفی بهتری دارد. همچنین قیمت تمام‌شده نهایی برای فروشگاه در مقایسه با دینا ۱۶٫۷٪ و در مقایسه با اینستاهیل ۱۰٫۲٪ کمتر است.", "نکته فروش: مناسب مصرف‌کنندگانی است که به کیفیت پنبه، استحکام گوش‌پاک‌کن و بسته‌بندی مکعبی اهمیت می‌دهند؛ هنگام معرفی بر پنبه بدون پرز، جدا نشدن پنبه از نی، انعطاف‌پذیری نی و قیمت مناسب‌تر نسبت به اینستاهیل تأکید کنید."]], ["پنبه‌ریز", "گوش پاک کن مکعبی100", "PRD-100-03", ["مزیت کیفی: دارای پنبه بدون پرز و ۱۰۰٪ بهداشتی است. پنبه به دلیل پرس شدن در شیارهای دو سر نی پلاستیکی، به‌راحتی جدا نمی‌شود. نی انعطاف‌پذیر و نشکن است و بسته‌بندی مکعبی از ویژگی‌های ظاهری این محصول است.", "مزیت برای مصرف‌کننده: بسته ۱۰۰ عددی با قیمت ۱,۲۷۸,۰۰۰ ریال عرضه می‌شود؛ قیمت هر عدد ۱۲,۷۸۰ ریال است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۱۴٪ است و قیمت تمام‌شده نهایی برای فروشگاه ۹۵۵,۷۲۲ ریال است.", "نکته فروش: مناسب مصرف‌کنندگانی است که به کیفیت پنبه و استحکام گوش‌پاک‌کن اهمیت می‌دهند؛ هنگام معرفی بر پنبه بدون پرز، جدا نشدن پنبه از نی و انعطاف‌پذیری نی تأکید کنید."]], ["پنبه‌ریز", "گوش پاک کن مکعبی 50", "PRD-50-03", ["مزیت کیفی: پنبه بدون پرز و ۱۰۰٪ بهداشتی است. پنبه به‌واسطه شیارهای دو سر دسته پلاستیکی محکم شده و به‌راحتی جدا نمی‌شود؛ دسته نیز انعطاف‌پذیر است و نمی‌شکند. بسته‌بندی مکعبی.", "مزیت برای مصرف‌کننده: بسته ۵۰ عددی با قیمت ۹۸۰,۰۰۰ ریال؛ قیمت هر عدد ۱۹,۶۰۰ ریال.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۱۴٪ و قیمت تمام‌شده فروشگاه ۷۳۲,۸۷۰ ریال.", "نکته فروش: مناسب مصرف‌کنندگانی که به کیفیت پنبه و استحکام دسته گوش‌پاک‌کن اهمیت می‌دهند؛ روی پنبه بدون پرز، اتصال محکم پنبه و انعطاف‌پذیری دسته تأکید کنید."]], ["پنبه‌ریز", "گوش پاک کن آرایشی 50 عددی", "PRD-50-03", ["مزیت کیفی: طراحی دوطرفه و تخصصی برای اصلاح آرایش؛ یک سر با نوک تیز و ظریف برای پاک‌سازی دقیق اطراف چشم و لب و یک سر پهن‌تر برای اصلاح نواحی بزرگ‌تر مانند سایه چشم، کرم‌پودر، کانسیلر و رژ لب. بسته‌بندی لیوانی.", "مزیت برای مصرف‌کننده: بسته ۵۰ عددی با قیمت ۱,۱۳۷,۰۰۰ ریال و قیمت هر عدد ۲۲,۷۴۰ ریال. در مقایسه با اینستاهیل، قیمت معادل ۵۰ عددی پنبه‌ریز ۵۹۲,۰۰۰ ریال بیشتر است؛ اینستاهیل با قیمت معادل ۵۴۵,۰۰۰ ریال عرضه می‌شود.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل پنبه‌ریز ۱۴٪ و قیمت تمام‌شده فروشگاه برای بسته ۵۰ عددی ۸۵۰,۲۷۸ ریال است. در مقایسه، قیمت تمام‌شده تبدیلی اینستاهیل برای ۵۰ عدد ۳۲۲,۵۰۰ ریال و تخفیف آن ۲۵٪ است؛ بنابراین پنبه‌ریز از نظر قیمت خرید و درصد تخفیف، مزیت قیمتی ندارد.", "نکته فروش: مناسب افرادی است که برای اصلاح و پاک‌سازی دقیق آرایش به ابزاری دوطرفه نیاز دارند؛ روی نوک ظریف برای اصلاح نقاط کوچک و سر پهن برای پاک‌کردن نواحی بزرگ‌تر تأکید کنید."]], ["پنبه‌ریز", "گوش پاک کن نوزادی 60", "PRD-60-03", ["مزیت کیفی: نوک گوش‌پاک‌کن نوزادی پهن‌تر و ضخیم‌تر از مدل‌های معمولی است و با طراحی محافظتی، احتمال ورود بیش از حد به مجرای گوش را کاهش می‌دهد. برای پاک‌سازی قسمت بیرونی گوش، گوشه چشم و چین‌های گردن نوزاد قابل استفاده است.", "مزیت برای مصرف‌کننده: بسته ۶۰ عددی با قیمت ۱,۸۱۰,۰۰۰ ریال؛ در مقایسه با اینستاهیل، ۵۹۰,۰۰۰ ریال ارزان‌تر است؛ یعنی حدود ۲۴.۶٪ قیمت پایین‌تری دارد.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۱۴٪ و قیمت تمام‌شده فروشگاه ۱,۳۵۳,۵۶۶ ریال است؛ در مقایسه با اینستاهیل، قیمت خرید فروشگاه ۲۶۱,۴۳۴ ریال کمتر است.", "نکته فروش: مناسب والدینی است که برای پاک‌سازی قسمت‌های بیرونی و قابل مشاهده بدن نوزاد به گوش‌پاک‌کن مخصوص کودک نیاز دارند؛ روی طراحی پهن و محافظتی نوک و قیمت مناسب‌تر نسبت به اینستاهیل تأکید کنید. استفاده از گوش‌پاک‌کن برای تمیزکردن داخل مجرای گوش نوزاد توصیه نمی‌شود."]], ["کیدفول", "کیدفول نرم کننده و پاک کننده", "PRD--03", ["مزیت کیفی: فاقد الکل، پارابن و صابون و مناسب پوست نرمال تا حساس کودکان ۱ تا ۵ سال است. حاوی شی‌باتر، عصاره پنبه، آلوئه‌ورا، بابونه و ویتامین‌های E، B3 و B5 است. ضخامت بالا دستمال ۵۰ GSM، مقاومت مناسبی در برابر پارگی ایجاد می‌کند و دستمال هنگام استفاده ریش‌ریش نمی‌شود. ابعاد ۲۰×۱۵ سانتی‌متر و فرمولاسیون مورد تأیید انجمن پزشکان اطفال، از دیگر ویژگی‌های محصول است.", "مزیت برای مصرف‌کننده: بسته ۲۲ عددی با قیمت ۱,۵۸۰,۰۰۰ ریال؛ در مقایسه با مای‌بی‌بی ۲۰ عددی، ۲ عدد بیشتر دارد، اما قیمت بسته ۱۷۲,۰۰۰ ریال بالاتر است. نسبت به مولفیکس ۲۰ عددی نیز ۴۴۰,۰۰۰ ریال گران‌تر است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف ۳۲٪ و قیمت تمام‌شده نهایی ۹۳۴,۲۶۱ ریال است. قیمت خرید فروشگاه برای کیدفول از مای‌بی‌بی (۷۵۸,۰۱۲ ریال) بالاتر، اما از مولفیکس (۱,۰۹۰,۴۳۴ ریال) پایین‌تر است.", "نکته فروش: مناسب والدینی است که به ترکیبات ملایم، مراقبت از پوست حساس کودک و مقاومت دستمال هنگام استفاده اهمیت می‌دهند؛ روی فاقد الکل، پارابن و صابون بودن، ترکیبات نرم‌کننده و ضخامت بالای دستمال ۵۰ GSM تأکید کنید."]], ["کیدفول", "کیدفول تعویض پوشک", "PRD--03", ["مزیت کیفی: فاقد الکل، پارابن و صابون و مناسب پوست حساس کودکان ۰ تا ۳ سال است. غنی‌شده با زینک و ویتامین E؛ زینک با ایجاد لایه محافظ روی پوست به محافظت از آن در برابر تحریک و قرمزی کمک می‌کند. ابعاد ۱۸×۲۰ سانتی‌متر، بزرگ‌تر از سایز رایج بازار (۲۰×۱۵ سانتی‌متر) است و پوشش بیشتری در هر بار استفاده فراهم می‌کند. ضخامت ۵۰ GSM نیز مقاومت دستمال را در برابر پارگی افزایش می‌دهد و از ریش‌ریش شدن آن هنگام استفاده جلوگیری می‌کند. فرمولاسیون محصول مورد تأیید انجمن پزشکان اطفال است.", "مزیت برای مصرف‌کننده: بسته ۲۵ عددی با قیمت ۱,۱۷۰,۰۰۰ ریال؛ در مقایسه با مای‌بی‌بی ۲۰ عددی، ۵ عدد بیشتر دارد و قیمت بسته ۲۰۰,۰۰۰ ریال بالاتر است. با توجه به تعداد بیشتر و ابعاد بزرگ‌تر هر دستمال، محصول پوشش بیشتری در هر بار مصرف ارائه می‌دهد.", "مزیت برای فروشگاه‌دار: میانگین تخفیف ۳۲٪ و قیمت تمام‌شده نهایی ۶۹۱,۸۲۶ ریال است؛ در مقایسه با مای‌بی‌بی با تخفیف ۲۷٪ و قیمت تمام‌شده ۶۸۱,۹۵۲ ریال، قیمت خرید هر بسته کیدفول ۹,۸۷۴ ریال بالاتر است.", "نکته فروش: مناسب والدینی است که برای تعویض پوشک، دستمالی مخصوص پوست حساس با پوشش بیشتر و ترکیبات محافظتی می‌خواهند؛ روی وجود زینک، ابعاد بزرگ‌تر ۱۸×۲۰ و ضخامت ۵۰ GSM تأکید کنید."]], ["کیدفول", "کیدفول 99.5 درصد آب", "PRD-99-5-03", ["مزیت کیفی: حاوی ۹۹.۵٪ آب دیونیزه و عصاره ابریشم و فاقد الکل، پارابن و صابون است. فرمولاسیون فوق‌ملایم آن برای پوست حساس نوزادان، حتی نوزادان نارس، طراحی شده و برای پاک‌سازی دست، صورت و بدن قابل استفاده است. ضخامت ۵۰ GSM باعث مقاومت در برابر پارگی و جلوگیری از ریش‌ریش شدن دستمال هنگام استفاده می‌شود. فرمولاسیون محصول مورد تأیید انجمن پزشکان اطفال است.", "مزیت برای مصرف‌کننده: بسته ۲۵ عددی با قیمت ۱,۶۸۰,۰۰۰ ریال؛ در مقایسه با مولفیکس ۲۰ عددی، ۵ عدد بیشتر دارد، اما قیمت بسته ۷۳۰,۰۰۰ ریال بالاتر است. مزیت اصلی کیدفول در تعداد بیشتر و فرمولاسیون فوق‌ملایم با ۹۹.۵٪ آب است، نه قیمت پایین‌تر.", "مزیت برای فروشگاه‌دار: میانگین تخفیف ۳۲٪ و قیمت تمام‌شده نهایی ۹۹۳,۳۹۱ ریال است. با وجود تخفیف ۲٪ مولفیکس، قیمت تمام‌شده هر بسته کیدفول ۱۸,۵۶۶ ریال کمتر از مولفیکس است.", "نکته فروش: مناسب والدینی است که برای پاک‌سازی روزانه دست، صورت و بدن نوزاد، به‌ویژه پوست‌های بسیار حساس، دستمالی با فرمولاسیون فوق‌ملایم می‌خواهند؛ روی ۹۹.۵٪ آب دیونیزه، فاقد الکل و صابون بودن و ضخامت ۵۰ GSM تأکید کنید."]], ["پنبه‌ریز", "دستمال مرطوب پاک کننده آرایش", "PRD--03", ["مزیت کیفی: ، ۹۹٫۵٪ آرایش را پاک می‌کند و علاوه بر پاک‌کنندگی، به آبرسانی و مراقبت از پوست کمک می‌کند و  به دلیل استفاده از عصاربابونه و روغن درخت چای از التهاب و ایجاد جوش بر روی پوست صورت جلوگیری میکند.", "مزیت برای مصرف‌کننده: بسته ۲۵ عددی محصول، ۵ عدد بیشتر از بسته‌های ۲۰ عددی رقبا دارد. قیمت هر عدد پنبه‌ریز ۷۸,۰۰۰ ریال است؛ در مقایسه با دافی با قیمت تبدیلی هر عدد ۱۰۵,۰۰۰ ریال، حدود ۲۵٫۷٪ و در مقایسه با لوسین با قیمت هر عدد ۸۵,۶۲۵ ریال، حدود ۸٫۹٪ کمتر است. همچنین قیمت هر عدد پنبه‌ریز در مقایسه با بیول حدود ۴۱٫۸٪ پایین‌تر است. در مقابل، قیمت هر عدد پنبه‌ریز حدود ۷٫۶٪ بیشتر از گودمود است.", "مزیت برای فروشگاه‌دار: میانگین تخفیف کل ۲۷٪ است؛ در مقایسه با دافی (۱۷٪)، بانیو (۰٪) و بیول (۱۹٪)، تخفیف بیشتری ارائه می‌دهد؛ اما تخفیف آن از گودمود (۳۵٪) کمتر است. قیمت تمام‌شده نهایی برای فروشگاه‌دار ۱,۲۳۷,۸۲۶ ریال است که حدود ۱۸٫۷٪ کمتر از دافی و ۲۷٫۶٪ کمتر از بیول است. در مقابل، این مبلغ حدود ۵۰٫۳٪ بیشتر از گودمود و ۲۰٫۶٪ بیشتر از بانیو است.", "نکته فروش: مناسب مصرف‌کنندگانی است که به دنبال پاک‌کننده آرایش با قدرت پاک‌کنندگی بالا و ویژگی آبرسانی هستند؛ هنگام معرفی بر پاک‌کنندگی ۹۹٫۵٪، ترکیبات گیاهی و تعداد بیشتر دستمال در بسته تأکید کنید."]], ["پنبه‌ریز", "پرومکس نازک نرم و با حس خشکی XXL", "PRD-XX-02", ["مزیت کیفی: ترکیب رویه نرم با انتقال سریع مایع، همراه با تأییدیه درماتست آلمان و انجمن متخصصین زنان و زایمان ایران، از مزیت‌های اصلی این مدل است. پشت پهن برای پوشش بیشتر، شیارهای هدایت‌کننده مایع و خاصیت ضدبو ناشی از پودر جاذب SAP از دیگر ویژگی‌های محصول هستند.", "مزیت برای مصرف‌کننده: اطلاعات قیمت، تعداد موجود در بسته و نتایج آزمون مقایسه‌ای ارائه نشده است؛ بنابراین مزیت اقتصادی قابل استنادی در مقایسه با رقبا قابل بیان نیست.", "مزیت برای فروشگاه‌دار: محصول مشابه از برند دیگر در بازار وجود ندارد", "نکته فروش: این مدل برای مصرف‌کنندگانی مناسب است که هم‌زمان نرمی رویه و انتقال سریع مایع را می‌خواهند؛ هنگام معرفی، روی ترکیب این دو ویژگی و تأییدیه‌های محصول تأکید کنید"]]].map(([brand,group,sku,paragraphs])=>
+  [wordKey(brand,group,sku),paragraphs]));
+
+function renderIntelligence(base,rivals){
+  const content=el("ci-content");
+  const showGuide=base&&["نواربهداشتی","پدروزانه"].includes(normalize(base["دسته محصول"]));
+  el("technical-guide").hidden=!showGuide;
+  content.replaceChildren();
+  if(!base) return;
+  const wordContent=wordAdvantages.get(wordKey(base["برند"],base.Comparable_Group_ID,base.Product_ID));
+  if(wordContent){
+    content.append(node("h3",label(base),"ci-print-name"));
+    for(const paragraph of wordContent){
+      content.append(node("p",paragraph,"ci-sales-line word-verbatim"));
+    }
+    return;
+  }
+  const [,feature,featurePitch,designDetail,packageMessage]=productSellingPoint(base);
+  const length=positive(base,dimensions[0]);
+  const daily=normalize(base["دسته محصول"])==="پدروزانه"&&/متوسط|بزرگ/.test(base["نام محصول"]);
+  const dailyPoint=daily&&length?"این پد "+length.toLocaleString("fa-IR")+" سانتی‌متر طول دارد. پنبه‌ریز این پدها را در دو سایز متوسط و بزرگ عرضه می‌کند":"";
+  const productPoint=[dailyPoint||feature,designDetail,packageMessage]
+    .filter(Boolean).map(part=>part.trim().replace(/\.+$/,"")).join(". ");
+  content.append(node("h3",label(base),"ci-print-name"));
+  function line(title,body){
+    if(!body) return;
+    const p=node("p",null,"ci-sales-line");
+    p.append(node("strong",title+" "),document.createTextNode(body));
+    content.append(p);
+  }
+  const count=positive(base,countField);
+  const volume=positive(base,volumeField);
+  const facts=[count?"بسته "+count.toLocaleString("fa-IR")+" عددی":"",
+    volume?"حجم "+volume.toLocaleString("fa-IR")+" میلی‌لیتر":""].filter(Boolean);
+  line("ویژگی‌های محصول",productPoint?productPoint+".":label(base)+(facts.length?"، "+facts.join(" و "):"")+".");
+  const candidates=rivals.map(rival=>assessRival(base,rival));
+  const compatible=candidates.filter(r=>r.comparable).map(r=>r.rival);
+  const baseUnit=unitPrice(base);
+  const priceField=positive(base,convertedFinal)?convertedFinal:finalPrice;
+  const finalLabel=priceField===convertedFinal?"میانگین قیمت تمام‌شده نهایی فروشگاه (تبدیلی)":"قیمت تمام‌شده نهایی فروشگاه";
+  const samePack = p => {
+    const matchingCount=positive(base,countField)&&positive(base,countField)===positive(p,countField);
+    const matchingVolume=positive(base,volumeField)&&positive(base,volumeField)===positive(p,volumeField);
+    return (matchingCount||matchingVolume)&&[countField,volumeField].every(f=>
+      (missing(base[f])&&missing(p[f]))||(positive(base,f)&&positive(base,f)===positive(p,f)));
+  };
+  const rawRetailPeers=compatible.filter(samePack);
+  const finalPeers=priceField===convertedFinal?compatible:rawRetailPeers;
+  const unitPeers=baseUnit?compatible.map(unitPrice).filter(u=>u?.basis===baseUnit.basis):[];
+  const retailByUnit=unitPeers.length>0;
+  const retailValue=retailByUnit?baseUnit.value:positive(base,retail);
+  const retailPeers=retailByUnit?unitPeers.map(u=>u.value):rawRetailPeers.map(p=>positive(p,retail)).filter(Boolean);
+  const finalValues=finalPeers.map(p=>positive(p,priceField)).filter(Boolean);
+  const fa = n => n.toLocaleString("fa-IR",{maximumFractionDigits:1});
+  const cheaper = (value,values) => {
+    if(!value||!values.length) return null;
+    const pct=100*(1-value/Math.min(...values));
+    return pct>=0.05 ? fa(pct)+"٪" : null;
+  };
+  const priceEdge=cheaper(retailValue,retailPeers);
+  const storeEdge=cheaper(positive(base,priceField),finalValues);
+  const peersWithCount=compatible.map(p=>positive(p,countField));
+  const extra=count&&peersWithCount.length&&peersWithCount.every(Boolean)?count-Math.max(...peersWithCount):0;
+  const more=extra>0;
+  const basis=retailByUnit?"هر "+baseUnit.basis:"هر بسته هم‌اندازه";
+  const lengths=candidates.filter(entry=>normalize(entry.rival["دسته محصول"])===normalize(base["دسته محصول"]))
+    .map(entry=>positive(entry.rival,dimensions[0]));
+  const longer=daily&&length&&lengths.length&&lengths.every(n=>n&&length>n);
+  const classic=normalize(base["برند"])==="پنبهریز"&&normalize(base.Comparable_Group_ID)==="ضخیملطیفl"
+    ? compatible.find(r=>normalize(r["برند"])==="مایلیدی"&&normalize(r["نام محصول"]).includes("کلاسیک")) : null;
+  const absorption="ضریب ظرفیت جذب", rewet="ری‌وت (g)", drops="تعداد قطره";
+  const higherAbsorption=classic&&positive(classic,absorption)&&positive(base,absorption)>positive(classic,absorption);
+  const lessRewet=classic&&num(base,rewet)!==null&&num(classic,rewet)!==null&&num(base,rewet)<num(classic,rewet);
+  const higherDrops=classic&&positive(classic,drops)&&positive(base,drops)>positive(classic,drops);
+  const classicPrice=classic&&samePack(classic)&&positive(classic,retail)&&positive(base,retail)&&positive(base,retail)<positive(classic,retail);
+  const classicPoints=[
+    classicPrice?"هر دو بسته "+fa(count)+" عددی‌اند و بسته پنبه‌ریز "+fa(positive(classic,retail)-positive(base,retail))+" ریال ارزان‌تر است":"",
+    higherDrops?"پنبه‌ریز "+fa(positive(base,drops))+" قطره و مای‌لیدی "+fa(positive(classic,drops))+" قطره است":"",
+    higherAbsorption&&lessRewet?"در آزمون ثبت‌شده، پنبه‌ریز ظرفیت جذب بالاتری داشته و مایع کمتری به سطح نوار برگشته":
+      higherAbsorption?"در آزمون ثبت‌شده، پنبه‌ریز ظرفیت جذب بالاتری داشته":
+      lessRewet?"در آزمون ثبت‌شده، مایع کمتری به سطح نوار پنبه‌ریز برگشته":"",
+    classic?"شیارهای عمیق‌تر پنبه‌ریز به پخش مایع روی نوار کمک می‌کنند و برای کم کردن احتمال سرریز طراحی شده‌اند":""
+  ].filter(Boolean);
+  const advantage=[
+    more?"تعداد بیشتر در بسته":"",
+    priceEdge?"قیمت کمتر برای "+basis:"",
+    longer?"پد بلندتر از مدل‌های این جدول":"",
+    storeEdge?"قیمت تمام‌شده کمتر برای فروشگاه":"",
+    higherAbsorption?"ظرفیت جذب بالاتر از مای‌لیدی کلاسیک در آزمون":"",
+    lessRewet?"برگشت کمتر مایع به سطح نسبت به مای‌لیدی کلاسیک در آزمون":"",
+    classic?"شیارهای عمیق‌تر نسبت به مای‌لیدی کلاسیک":""
+  ].filter(Boolean);
+  const consumerText=[
+    more?"بسته "+fa(count)+" عددی است.":"",
+    more?"حداقل "+fa(extra)+" عدد بیشتر از بسته‌های مشابه این جدول دارد.":"",
+    priceEdge?"قیمت "+basis+" حدود "+priceEdge+" از ارزان‌ترین مدل مشابه کمتر است.":"",
+    classicPoints.length?classicPoints.join(". ")+".":""
+  ].filter(Boolean).join(" ");
+  const rivalName=p=>p["برند"]+" "+p["نام محصول"]+
+    (positive(p,countField)?" ("+fa(positive(p,countField))+" عددی)":"");
+  const discountFields=["میانگین درصد تخفیف کل","درصد تخفیف کل بدون مالیات"];
+  const discountField=discountFields.find(field=>num(base,field)!==null&&compatible.some(p=>num(p,field)!==null));
+  const discount=num(base,discountField);
+  const shopComparisons=compatible.map(p=>{
+    const parts=[];
+    const rivalDiscount=num(p,discountField);
+    if(discount!==null&&rivalDiscount!==null&&discount>rivalDiscount){
+      parts.push(fa(discount*100)+"٪ تخفیف در برابر "+fa(rivalDiscount*100)+"٪");
+    }
+    if(finalPeers.includes(p)){
+      const edge=cheaper(positive(base,priceField),[positive(p,priceField)].filter(Boolean));
+      if(edge) parts.push(edge+" هزینه خرید کمتر");
+    }
+    return {name:rivalName(p),parts,betterDiscount:discount!==null&&rivalDiscount!==null&&discount>rivalDiscount};
+  }).filter(p=>p.parts.length);
+  const storeText=shopComparisons.length?
+    shopComparisons.map(p=>"در مقایسه با "+p.name+"، "+p.parts.join(" و ")).join(". ")+
+    "."+(shopComparisons.some(p=>p.parts.some(part=>part.includes("هزینه خرید کمتر")))?
+      " مقایسه هزینه خرید بر اساس قیمت‌های "+(priceField===convertedFinal?"هم‌مبنای":"بسته‌های هم‌اندازه در")+" جدول است.":""): "";
+  const consumerComparisons=compatible.map(p=>{
+    const rivalUnit=unitPrice(p);
+    const matchUnit=baseUnit&&rivalUnit&&baseUnit.basis===rivalUnit.basis;
+    const edge=matchUnit?cheaper(baseUnit.value,[rivalUnit.value]):
+      samePack(p)?cheaper(positive(base,retail),[positive(p,retail)].filter(Boolean)):null;
+    const rivalCount=positive(p,countField);
+    const packageSavings=positive(p,retail)&&positive(base,retail)?positive(p,retail)-positive(base,retail):0;
+    const parts=[];
+    if(packageSavings>0&&(samePack(p)||(count&&rivalCount&&count>rivalCount))){
+      parts.push("بسته "+base["برند"]+" "+fa(packageSavings/10)+" تومان ارزان‌تر است");
+    }
+    if(count&&rivalCount&&count>rivalCount) parts.push(fa(count-rivalCount)+" عدد بیشتر در بسته دارد");
+    if(edge) parts.push("قیمت "+(matchUnit?"هر "+baseUnit.basis:"بسته")+" "+edge+" کمتر است");
+    if(normalize(base["دسته محصول"])==="نواربهداشتی"&&p!==classic){
+      const x=num(base,rewet), y=num(p,rewet), cap=num(base,absorption), rivalCap=num(p,absorption);
+      if(x!==null&&y!==null&&x<y) parts.push("در آزمون ثبت‌شده، مایع کمتری به سطح نوار برگشته");
+      if(cap!==null&&rivalCap!==null&&cap>rivalCap) parts.push("در آزمون ثبت‌شده، ظرفیت جذب بالاتر بوده");
+    }
+    return parts.length?"در مقایسه با "+rivalName(p)+"، "+parts.join("، "):"";
+  }).filter(Boolean);
+  const salesAdvantages=[...advantage];
+  const discountPeers=shopComparisons.filter(p=>p.betterDiscount);
+  if(discountPeers.length){
+    salesAdvantages.push("تخفیف "+fa(discount*100)+"٪، بیشتر از "+discountPeers.map(p=>p.name).join(" و "));
+  }
+  if(!storeEdge){
+    const lowerCost=shopComparisons.filter(p=>p.parts.some(part=>part.includes("هزینه خرید کمتر")));
+    if(lowerCost.length) salesAdvantages.push("هزینه خرید کمتر در مقایسه با "+lowerCost.map(p=>p.name).join(" و "));
+  }
+  const opening=featurePitch||dailyPoint||feature;
+  const firstPerson=opening.includes("پیشنهاد می‌کنم")?opening:
+    opening?"من این مدل رو پیشنهاد می‌کنم. "+opening:"من این مدل رو پیشنهاد می‌کنم";
+  const retailPitch=consumerComparisons.length?consumerComparisons.join(". "):"";
+  const promoterPitch=[
+    firstPerson,
+    classicPoints.length?"در مقایسه با مای‌لیدی کلاسیک L، "+classicPoints.join(". "):"",
+    retailPitch,
+    packageMessage
+  ].filter(Boolean).map(part=>part.replace(/[.؟]+$/,"")).join(". ");
+  const visitorPitch=[
+    "من این مدل "+base["برند"]+" رو برای فروشگاهتون پیشنهاد می‌کنم",
+    storeText,
+    opening?"برای معرفی به مشتری می‌تونید روی این ویژگی تأکید کنید: "+(feature||opening):"",
+    retailPitch
+  ].filter(Boolean).map(part=>part.replace(/[.؟]+$/,"")).join(". ");
+  const sanitary=normalize(base["برند"])==="پنبهریز"&&normalize(base["دسته محصول"])==="نواربهداشتی";
+  const myLady=compatible.filter(r=>normalize(r["برند"])==="مایلیدی");
+  const competitorNotes=[
+    sanitary&&myLady.length&&!classic?"طبق توضیحات محصول، شیارهای پنبه‌ریز در مقایسه با مدل‌های مای‌لیدی این جدول برای هدایت بهتر مایع طراحی شده‌اند":"",
+    sanitary&&myLady.some(r=>normalize(r["نام محصول"]).includes("کلاسیک"))?"طبق اطلاعات مقایسه، مای‌لیدی کلاسیک از پودر جاذب استفاده نمی‌کند":"",
+    sanitary&&compatible.some(r=>["تافته","مولپد"].includes(normalize(r["برند"])))?"طبق اطلاعات مقایسه، طراحی شیارهای پنبه‌ریز به تافته و مولپد نزدیک است":"",
+    sanitary&&compatible.some(r=>normalize(r["برند"])==="تافته"&&normalize(r["نام محصول"]).includes("کتانی"))?"در مدل کتانی تافته، لایه نرم روی رویه مشبک قرار گرفته است":"",
+    sanitary&&myLady.some(r=>normalize(r["نام محصول"]).includes("همیشهخشک"))?"رویه همیشه‌خشک مای‌لیدی از نظر نوع بافت به رویه مشبک پنبه‌ریز نزدیک است":""
+  ].filter(Boolean);
+  const techFields=["ضریب ظرفیت جذب","طول انتشار (cm)"];
+  if(salesAdvantages.length) line("تفاوت با رقبا",salesAdvantages.join("، "));
+  else if(consumerComparisons.length) line("تفاوت با رقبا",consumerComparisons.join(". ")+".");
+  line("برای مصرف‌کننده",[consumerText,...consumerComparisons.map(item=>item+".")].filter(Boolean).join(" "));
+  line("نکته درباره رقبا",competitorNotes.length?competitorNotes.join(". ")+".":"");
+  line("برای مغازه‌دار",storeText);
+  line("جمله آماده ویزیتور برای مغازه‌دار","«"+visitorPitch+".»");
+  line("جمله آماده پروموتر برای مصرف‌کننده","«"+promoterPitch+".»");
+  if(!candidates.length) return;
+  const details=node("details",null,"ci-detail");
+  details.append(node("summary","جزئیات مقایسه با هر رقیب"));
+  details.append(node("p","مقایسه مستقیم به گروه و دسته یکسان محدود است و اختلاف بیش از ۱۰٪ در ابعاد یا حجم ثبت‌شده کنار گذاشته می‌شود. روش مشترک آزمون در داده‌ها تأیید نشده است.","ci-meta"));
+  const table=node("table",null,"ci-table");
+  const head=table.createTHead().insertRow();
+  ["محصول","قیمت بسته (ریال)","قیمت واحد (ریال)",finalLabel+" (ریال)",...techFields,"تفاوت‌های ثبت‌شده"].forEach(t=>head.append(node("th",t)));
+  const body=table.createTBody();
+  for(const entry of [{rival:base,differences:[]},...candidates]){
+    const p=entry.rival, unit=unitPrice(p), row=body.insertRow();
+    const final=positive(p,priceField);
+    const difference=entry.differences.map(f=>f+" "+format(f,base[f])+" / "+format(f,p[f])).join("، ");
+    const packagePrice=positive(p,retail);
+    const cells=[label(p),packagePrice?number(packagePrice):"ثبت نشده",
+      unit?number(unit.value)+" / "+unit.basis:"ثبت نشده",final?number(final):"ثبت نشده",
+      ...techFields.map(f=>format(f,p[f])),
+      [entry.reason,difference].filter(Boolean).join(" · ")||"—"];
+    for(const value of cells) row.append(node("td",value));
+  }
+  const wrap=node("div",null,"ci-scroll");
+  wrap.append(table);
+  details.append(wrap);
+  content.append(details);
+}
+for(const [field,description] of criteria){
+  const item=node("div",null,"ci-card");
+  item.append(node("strong",field),node("p",description));
+  el("criteria-list").append(item);
+}
+el("comparison-print").addEventListener("click",async()=>{
+  if(!el("table").querySelector("table")) return;
+  const details=el("ci-content").querySelector(".ci-detail");
+  const wasOpen=details?.open;
+  if(details) details.open=true;
+  const images=[...el("table").querySelectorAll("img.photo")];
+  await Promise.all(images.map(async image=>{
+    image.loading="eager";
+    if(!image.complete){await new Promise(resolve=>{image.addEventListener("load",resolve,{once:true});image.addEventListener("error",resolve,{once:true});});}
+    if(image.decode){try{await image.decode();}catch(_){}}
+  }));
+  document.body.classList.add("print-combined");
+  window.print();
+  if(details) details.open=wasOpen;
+});
+window.addEventListener("afterprint",()=>document.body.classList.remove("print-combined"));
+
+el("refresh").addEventListener("click",refresh);
+refresh();
+window.setInterval(()=>{if(!document.hidden) refresh();},300000);
+</script></body></html>
