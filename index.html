@@ -535,7 +535,7 @@ function productPhoto(product,index){
     ||photoBySkuBrand.get(photoIdentity(product.Product_ID,product["برند"]));
   const placeholder=()=>node("div","تصویر ثبت نشده","photo placeholder");
   const validPath=typeof path==="string"&&/^products\/(?:[\w-]+\/)*[\w.-]+\.(webp|png|jpe?g)$/i.test(path);
-  const source=validPath?"./"+path:"";
+  const source=validPath?"./product/product/"+path.slice("products/".length):"";
   if(!source) return placeholder();
   const image=node("img",null,"photo");
   image.alt=product["نام محصول"];
