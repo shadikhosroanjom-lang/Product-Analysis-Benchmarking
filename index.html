@@ -535,14 +535,21 @@ function productPhoto(product,index){
     ||photoBySkuBrand.get(photoIdentity(product.Product_ID,product["برند"]));
   const placeholder=()=>node("div","تصویر ثبت نشده","photo placeholder");
   const validPath=typeof path==="string"&&/^products\/(?:[\w-]+\/)*[\w.-]+\.(webp|png|jpe?g)$/i.test(path);
-  const source=validPath?"./product/product/"+path.slice("products/".length):"";
-  if(!source) return placeholder();
+  if(!validPath) return placeholder();
+  const filename=path.slice("products/".length);
   const image=node("img",null,"photo");
   image.alt=product["نام محصول"];
   image.loading=index===0?"eager":"lazy";
   image.decoding="async";
-  image.addEventListener("error",()=>image.replaceWith(placeholder()),{once:true});
-  image.src=source;
+  // Support both GitHub layouts: images directly in /product/ or in /product/product/.
+  const candidates=["./product/"+filename,"./product/product/"+filename];
+  let candidateIndex=0;
+  image.addEventListener("error",()=>{
+    candidateIndex++;
+    if(candidateIndex<candidates.length){image.src=candidates[candidateIndex];return;}
+    image.replaceWith(placeholder());
+  });
+  image.src=candidates[candidateIndex];
   return image;
 }
 function render(){
